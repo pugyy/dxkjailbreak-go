@@ -353,13 +353,13 @@ Object.assign(EN_MAP, {
   "正在读取会话…": "Reading sessions…", "筛选对话": "Filter conversations", "按会话 ID 或工作区筛选": "Filter by session ID or workspace", "排序方式": "Sort by",
   "最近更新": "Newest first", "最早更新": "Oldest first", "占用最大": "Largest first", "上一页": "Previous", "下一页": "Next", "确认删除对话": "Confirm delete conversation",
   "删除这条对话？": "Delete this conversation?", "工作区": "Workspace", "未分组": "Ungrouped", "会话 ID": "Session ID", "更新时间": "Updated", "大小": "Size",
-  "对话会移入 Windows 回收站。还原文件后，可在 DSH 的已归档列表中取消归档。": "Conversations are moved to the Windows Recycle Bin. After restoring files, you can unarchive them in DSH's archived list.",
+  "对话会移入回收站。还原后，可在 DSH 的已归档列表中取消归档。": "Conversations are moved to the recycle bin. After restoring, you can unarchive them in DSH's archived list.",
   "取消": "Cancel", "移入回收站": "Move to recycle bin", "不能删除：": "Cannot delete: ", "宿主未确认要删除的会话。": "Host did not confirm the session to delete.",
-  "对话已移入 Windows 回收站。": "Conversation moved to the Windows Recycle Bin.", "对话总数": "Total conversations", "占用空间": "Disk usage",
+  "对话已移入回收站。": "Conversation moved to the recycle bin.", "对话总数": "Total conversations", "占用空间": "Disk usage",
   "第 ": "Page ", " 页": "", "显示": "Showing", "共 ": " of ", "没有匹配的会话。": "No matching sessions.", "会话 / 工作区": "Sessions / Workspace", "删除会话": "Delete session",
   "读取会话失败。": "Failed to read sessions. ", "会话列表格式无效。": "Invalid session list format.", "当前没有会话。": "No sessions currently.", "对话管理": "Conversation management",
   "刷新列表": "Refresh list", "检查未分组会话": "Check ungrouped sessions", "检查完成。": "Check complete.", "清理回退备份": "Clean up rollback backups", "清理失败：": "Cleanup failed: ",
-  "回退备份已是精简状态，无需清理。": "Rollback backups are already trimmed; no cleanup needed.", "删除的对话可在 Windows 回收站中还原。": "Deleted conversations can be restored from the Windows Recycle Bin.",
+  "回退备份已是精简状态，无需清理。": "Rollback backups are already trimmed; no cleanup needed.", "删除的对话可在回收站中还原。": "Deleted conversations can be restored from the recycle bin.",
   "修复（markersAny 重锚）": "Fix (markersAny re-anchor)", "修复失败：": "Fix failed: ",
   "按 markersAny 双形态重锚失配补丁；目标缺失的条目会自动降级（silentWhenMissing），不会把宿主改坏。": "Re-anchor mismatched patches via markersAny dual-form; entries with missing targets auto-downgrade (silentWhenMissing) and won't break the host.",
   "模式（默认 dxkjailbreak）": "Mode (default dxkjailbreak)", "检索关键词（留空=列表）": "Search keyword (blank = list)", "旧模式名（如 pentest）": "Old mode name (e.g. pentest)",
@@ -387,8 +387,8 @@ Object.assign(EN_MAP, {
   "已在原对话回退上一轮。": "Rolled back the previous turn in the original conversation.", "回退已保存，原对话重载失败：": "Rollback saved, but reloading the original conversation failed: ",
   "回退已保存，请重新打开当前对话刷新。": "Rollback saved; reopen the current conversation to refresh.", "已在当前对话回退上一轮。": "Rolled back the previous turn in the current conversation.",
   "知道了": "Got it", "确认删除对话": "Confirm delete conversation", "确认删除这个对话？": "Delete this conversation?", "会话 ID：": "Session ID: ",
-  "对话会移入 Windows 回收站。还原文件后，在 DSH 的已归档列表中取消归档，即可重新显示在侧栏。": "The conversation is moved to the Windows Recycle Bin. After restoring files, unarchive it in DSH's archived list to show it in the sidebar again.",
-  "确认删除": "Confirm delete", "删除中…": "Deleting…", "正在移到回收站…": "Moving to recycle bin…", "已删除，移入 Windows 系统回收站。": "Deleted, moved to the Windows Recycle Bin.",
+  "对话会移入回收站。还原后，在 DSH 的已归档列表中取消归档，即可重新显示在侧栏。": "The conversation is moved to the recycle bin. After restoring, unarchive it in DSH's archived list to show it in the sidebar again.",
+  "确认删除": "Confirm delete", "删除中…": "Deleting…", "正在移到回收站…": "Moving to recycle bin…", "已删除，移入回收站。": "Deleted, moved to the recycle bin.",
   "重试删除": "Retry delete", "✗ 删除失败：": "✗ Delete failed: ", "未知": "Unknown", "请求失败：": "Request failed: ", "删除失败：拿不到会话 ID": "Delete failed: can't get session ID",
   "宿主菜单项没有把 sessionId 传进来。| 收到的 props 键名：": "The host menu item didn't pass sessionId. | Received props keys: ", "（空）": "(Empty)",
   " | 请把这段信息反馈给开发者。": " | Please report this to the developer.", "删除对话（移到回收站，可恢复）": "Delete conversation (moved to recycle bin, recoverable)", "删除对话": "Delete conversation",
@@ -5840,7 +5840,7 @@ function drawConsole(api, root, selection) {
           el("dt", { text: "更新时间" }), el("dd", {}, [updatedAt(row)]),
           el("dt", { text: "大小" }), el("dd", { text: row.sizeText || "—" }),
         ]),
-        el("p", { text: "对话会移入 Windows 回收站。还原文件后，可在 DSH 的已归档列表中取消归档。" }),
+        el("p", { text: "对话会移入回收站。还原后，可在 DSH 的已归档列表中取消归档。" }),
     ],"移入回收站");
 
     const deleteRow = async (row, trigger) => {
@@ -5883,7 +5883,7 @@ function drawConsole(api, root, selection) {
             return;
           }
           showError("");
-          showFeedback(T("对话已移入 Windows 回收站。"));
+          showFeedback(T("对话已移入回收站。"));
           rows = rows.filter(item => item.sessionId !== row.sessionId);
           drawSummary();drawRows();
           if (rows.length) search.focus?.({preventScroll:true});
@@ -6096,7 +6096,7 @@ function drawConsole(api, root, selection) {
       ]),
     ]);
     const pane = el("div", { className: "dxk-conversations" }, [toolbar, cards,
-      el("p", { className: "dxk-session-note", text: "删除的对话可在 Windows 回收站中还原。" }),
+      el("p", { className: "dxk-session-note", text: "删除的对话可在回收站中还原。" }),
       message, feedback, filterBar, list, pagination]);
     pane.__dxkDispose = () => {
       disposed = true;listRequest++;
@@ -7319,7 +7319,7 @@ function dxkConfirmDeleteDialog(sessionId, done) {
   info.textContent = T("会话 ID：") + sessionId;
   var warn = document.createElement("p");
   warn.style.cssText = "margin:0 0 14px;color:light-dark(#88420d,#ffb27a);font-size:12px";
-  warn.textContent = T("对话会移入 Windows 回收站。还原文件后，在 DSH 的已归档列表中取消归档，即可重新显示在侧栏。");
+  warn.textContent = T("对话会移入回收站。还原后，在 DSH 的已归档列表中取消归档，即可重新显示在侧栏。");
   var btns = document.createElement("div");
   btns.style.cssText = "display:flex;gap:8px;justify-content:flex-end";
   var cancel = document.createElement("button");
@@ -7372,7 +7372,7 @@ function dxkConfirmDeleteDialog(sessionId, done) {
         status.style.color = "light-dark(#14694d,#85dfa7)";
         // 逐步显示执行明细 —— 哪步成了哪步没成一目了然，不再让用户猜
         var stepsTxt = (d.steps && d.steps.length) ? "【" + d.steps.join("；") + "】" : "";
-        status.textContent = T("已删除，移入 Windows 系统回收站。") + stepsTxt;
+        status.textContent = T("已删除，移入回收站。") + stepsTxt;
         setTimeout(cleanup,450);
         done && done({ ok: true, moved: d.moved });
       } else {
