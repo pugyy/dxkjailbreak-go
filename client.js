@@ -7759,13 +7759,6 @@ function WarRoom() {
 }
 
 function apply(ctx) {
-    try { installAppearance(ctx); } catch { /* Appearance must not block plugin startup. */ }
-    // 0) 侧插件 client 依赖 settingsScope（宿主 0.2.1-rc.2 已移除该服务），
-    //    不补的话三个侧插件永久 pending → dsh-app-boot fatal。
-    provideSettingsScope(ctx);
-    // 0.1) 界面开关（屏蔽宿主「新版本」按钮 / 「回退」按钮）：读服务端设置并当场套用；
-    //      读不到就用本地上次的缓存，再不行保持默认显示——绝不阻塞启动。
-    try { void installUiPrefs({},ctx); } catch (eUi) { /* 界面开关失败不影响其它 */ }
   // 0.5) 会话服务：回退按钮（rewind）需要拿当前 sessionId。
   try {
     __dxkHostCtx = ctx;
@@ -7789,28 +7782,6 @@ function apply(ctx) {
   } catch (e4) { /* 异步注入失败不影响其它 */ }
   var slots = ctx && ctx.slots;
   if (!slots) return;
-  // 1) 设置分区：dxkjailbreak（宿主标准槽位 API）
-  try {
-    slots.inject("settings.section", function () {
-      return slots.register({
-        name: "settings.section",
-        id: "dxkjailbreak",
-        order: 118,
-        label: function () { return "dxkjailbreak"; },
-      }, function () { return React.createElement(DomBridge, { render: function () { return renderConsole({}); } }); });
-    });
-  } catch (e) { /* 槽位缺失则只保留会话标签 */ }
-  // 2) 会话标签：破甲控制台
-  try {
-    slots.inject("conversation.view", function () {
-      return slots.register({
-        name: "conversation.view",
-        id: "duk-li-tuan-hq",
-        order: 54,
-        label: function () { return "破甲控制台"; },
-      }, function () { return React.createElement(WarRoom, null); });
-    });
-  } catch (e2) { /* ignore */ }
   // 3) 会话工具栏：回退按钮（模型选择旁边）
   //    需要 ctx.uiConversation（package.json 的 dsh.client.inject 已加 dsh-client-ui-conversation）。
   // 2.5) 侧边栏会话「...」右键菜单：加一项「删除对话」

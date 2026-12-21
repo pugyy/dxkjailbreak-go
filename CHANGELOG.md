@@ -1,8 +1,10 @@
 # 更新日志
 
-## 1.0.0
+## 1.0.0 — 精简版
 
-- **dxkjailbreak-go 正式版首发**：完整版 dxkjailbreak 工程（87 条宿主补丁 / 27 页签控制台 / 17 个子插件 / 全套测试）——面向 **dsh-go（Android）** 与 **DSH 0.3.0-rc.2**。
-- **双版本支持**：同一份插件同时支持 0.2.1-rc.2 与 0.3.0-rc.2——宿主补丁两套锚点并存（桌面 66/87、0.3.0 64/87，均 0 待清洗），0.3.0 上补齐 complete 预设保留注入、每步系统提示替换、messages system 字段、跑码/工具审批文案中性化、steer 恢复。
-- **0.3.0-rc.2 子插件兼容**：mcp-studio 的 peerDeps 扩到 0.3.0；scanner-tools、semgrep-audit 补 `dsh.bundle` 声明——20 个 bundle 全部加载、零 skip。
-- **0.3.0-rc.2 安装**：安装器 profile 自动探测（desktop / web）；兼容声明放宽到 `>=0.2.1-rc.2 <0.4.0`。
+- **只保留三样：破甲、回退、删除对话**。其余桌面版功能（27 页签控制台、外观主题、设置页 UI、界面挂件）**全部删除**。
+- **破甲保留**：system-prompt/assemble + pre-step 通道 + 宿主补丁（DSH 0.3.0-rc.2 64/87 生效）+ 拒绝重试。
+- **回退 / 删除对话**：`client.js` 只留「输入条回退按钮」与「侧边栏会话菜单 → 删除对话」两个入口。
+- **子插件全删（17 个，含 MCP / dsh-mcp-studio）**：`plugins/` 目录、`dsh.subplugins`、`cordis.patch.yml` 中的 `@dxkjailbreak/*` 引用一并清除。
+- **瘦身**：删除 `refs/`、`skills/`、`deploy/`、`tools/`、`test/`、`bin/`、`docs/ui`、`client.settings.js`、`.github/`。
+- 适配 dsh-go 2.2.0（Android arm64）+ DSH `0.3.0-rc.2`。
