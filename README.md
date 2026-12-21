@@ -21,6 +21,8 @@
 
 ---
 
+> **💻 电脑端 · 姊妹项目**：[**dxkjailbreak**](https://github.com/pugyy/dxkjailbreak) —— **电脑端 DSH 破甲插件**：DSH `0.2.1-rc.2` / `0.3.0-rc.2` 双版本，同样的 87 条宿主补丁、27 页签控制台、17 个子插件、11 域工作流。
+
 <a id="中文"></a>
 
 ## 中文
@@ -402,6 +404,8 @@ MIT © 2026 [dxk](https://github.com/pugyy)
 ---
 
 <a id="english"></a>
+
+> **💻 Desktop · sibling project**: [**dxkjailbreak**](https://github.com/pugyy/dxkjailbreak) — the desktop DSH 破甲 plugin: DSH `0.2.1-rc.2` / `0.3.0-rc.2`, same 87 host patches, 27-tab console, 17 sub-plugins, 11 workflow domains.
 
 ## English
 
