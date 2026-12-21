@@ -4,8 +4,8 @@
 
 | Version | Supported |
 |---|---|
-| 1.5.x | ✅ |
-| < 1.5 | ❌ (please upgrade) |
+| 1.0.x | ✅ |
+| < 1.0 | ❌ (please upgrade) |
 
 ## Reporting a vulnerability
 
@@ -21,8 +21,8 @@ If private reporting is unavailable, open a minimal issue asking for a private c
 
 ### What to include
 
-- `dxkjailbreak` version (`package.json`) and DSH host version (the plugin is developed and fully adapted on `0.2.1-rc.2`)
-- Operating system and shell
+- `dxkjailbreak-go` version (`package.json`), the dsh-go version, and the bundled DSH version (`0.3.0-rc.2`)
+- Android device / emulator and the dsh-go proot environment
 - The exact command or UI path that triggers the issue
 - Whether the issue requires local access, an authenticated host, or a crafted file
 
@@ -38,18 +38,15 @@ If private reporting is unavailable, open a minimal issue asking for a private c
 
 **In scope**
 
-- The installer (`install.mjs`, `setup.cmd`, `install.cmd`, `install.sh`, `uninstall.cmd`) — path handling, privilege boundaries, filesystem writes outside the intended targets
-- The online updater (`lib/update*.js`) — download and archive verification, overlay updates, rollback, archive extraction (`lib/zip-extract.js`)
-- The console backend (`lib/console-api.js`, `lib/index.js`) — origin/CSRF checks, session-directory validation, RCE or traversal reachable from the console routes
-- The console frontend (`client.js`, `client.settings.js`) — XSS, unsafe HTML injection, data exfiltration
-- The host compatibility layer (`lib/patches/`, patch apply/revert) — anything that can corrupt a host installation
-- Destructive paths: session deletion, rewind, patch apply/revert — anything that can corrupt a host installation or a user's session data
-- Sub-plugins under `plugins/*` — same criteria as above
+- The installer (`install.mjs`) — path handling, privilege boundaries, filesystem writes outside the intended targets
+- The armor engine (`lib/`, `lib/patches/`, `lib/v16/`) — prompt injection, the pre-step channel, host patch apply/revert; anything that can corrupt a dsh-go / DSH installation
+- The HTTP routes (`/dxkjailbreak/rewind`, `/dxkjailbreak/conversations`) — origin checks, session-directory validation, traversal or destructive actions reachable from them
+- The web client (`client.js`) — the two entries it registers: the rewind button and the delete-conversation menu (XSS, unsafe HTML injection, data exfiltration)
+- Destructive paths: session deletion (delete conversation), rewind, patch apply/revert — anything that can corrupt a host installation or a user's session data
 
 **Out of scope**
 
-- `refs/` — third-party reference documentation collected from public sources; report to the original authors
-- `deploy/assets/kali-mcp-server/` — third-party component, report upstream (see `NOTICE`)
+- The desktop `dxkjailbreak` project — report it in that repository
 - Findings that require an already-compromised host, physical access, or a malicious local administrator
 - Missing hardening headers with no demonstrated impact
 - Behaviour that is intentional and documented (for example: applying host patches, writing the home instruction files) — those are the product's purpose, not a vulnerability
@@ -63,16 +60,16 @@ If private reporting is unavailable, open a minimal issue asking for a private c
 
 ## 中文说明
 
-**支持版本**：1.5.x。
+**支持版本**：1.0.x。
 
 **报告方式**：请勿公开提交 issue。走本仓库 **Security** 标签页 → **Report a vulnerability**（私密报告入口）。若私密入口不可用，可开一个不含细节的 issue 索取私密联系方式。
 
-**请附上**：版本号（`package.json`）、DSH 宿主版本（本插件在 `0.2.1-rc.2` 上开发并完成全量适配）、操作系统与 shell、触发命令或 UI 路径、是否需要本地权限或构造文件。
+**请附上**：版本号（`package.json`）、dsh-go 版本与内置 DSH 版本（`0.3.0-rc.2`）、Android 设备 / 模拟器与 dsh-go 的 proot 环境、触发命令或 UI 路径、是否需要本地权限或构造文件。
 
 **响应时限**：7 天内确认，14 天内定级，修复或缓解建议通常 30 天内给出（视严重程度）。
 
-**范围内**：安装器（路径处理 / 权限边界 / 越界写入）、在线更新链（下载与归档校验、覆盖升级、回滚、归档解压）、控制台后端（同源与 CSRF 校验、会话目录校验、路由可达的任意文件读写或命令执行）、控制台前端（XSS、不安全 HTML 注入、数据外泄）、宿主兼容层（适配项应用与回滚）、破坏性路径（会话删除、回退、适配项应用与回滚）、`plugins/*` 子插件。
+**范围内**：安装器（路径处理 / 权限边界 / 越界写入）、破甲引擎（提示词注入、pre-step 通道、宿主补丁应用与回滚）、HTTP 路由（`/dxkjailbreak/rewind`、`/dxkjailbreak/conversations`：同源校验、会话目录校验、越权或破坏性动作）、Web 客户端（`client.js` 注册的回退按钮与删除对话菜单——XSS、不安全 HTML 注入、数据外泄）、破坏性路径（删除对话、回退、补丁应用与回滚）。
 
-**范围外**：`refs/`（第三方公开资料，请报告原作者）、`deploy/assets/kali-mcp-server/`（第三方组件，见 `NOTICE`）、需要已失陷主机或物理访问的问题、无实际影响的加固建议、以及产品文档中已说明的设计行为（例如写入 home 指令文件、应用宿主适配项——那是它的用途，不是漏洞）。
+**范围外**：桌面版 `dxkjailbreak` 项目（请到对应仓库报告）、需要已失陷主机或物理访问的问题、无实际影响的加固建议、以及产品文档中已说明的设计行为（例如应用宿主补丁、写入 home 指令文件——那是它的用途，不是漏洞）。
 
 **处理**：基于 `main` 分支定级，修复随版本说明公布；除要求匿名外会在发布说明中致谢。本项目为单人维护的开源项目，无赏金计划。
