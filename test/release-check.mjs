@@ -8,14 +8,14 @@ function release(tag_name, other = {}) {
 
 test("queries the official release API and builds the project release link", async () => {
   const result = await checkLatestRelease("1.2.9", async (url, options) => {
-    assert.equal(url, "https://api.github.com/repos/pugyy/dxkjailbreak/releases/latest");
+    assert.equal(url, "https://api.github.com/repos/pugyy/dxkjailbreak-go/releases/latest");
     assert.equal(options.redirect, "error");
     assert.ok(options.signal instanceof AbortSignal);
     return release("v1.2.10", { html_url: "https://example.com" })();
   });
   assert.deepEqual(result, {
-    ok: true, state: "available", currentVersion: "1.2.9", latestTag: "v1.2.10",
-    releaseUrl: "https://github.com/pugyy/dxkjailbreak/releases/tag/v1.2.10",
+    ok: true, state: "available", installable: false, currentVersion: "1.2.9", latestTag: "v1.2.10",
+    releaseUrl: "https://github.com/pugyy/dxkjailbreak-go/releases/tag/v1.2.10",
   });
 });
 
@@ -45,4 +45,14 @@ test("returns a usable result for rate limits, upstream failures, and timeouts",
   assert.match(unavailable.error, /503/);
   const timedOut = await checkLatestRelease("1.2.48", async () => { throw new DOMException("", "TimeoutError"); });
   assert.match(timedOut.error, /超时/);
+});
+
+test("offers installation only for a complete Go release", async () => {
+  const base = "https://github.com/pugyy/dxkjailbreak-go/releases/download/v1.0.1/";
+  const assets = ["dxkjailbreak-1.0.1.tgz", "SHA256SUMS.txt"].map(name => ({name, browser_download_url: base + name}));
+  const check = async files => (await checkLatestRelease("1.0.0", release("v1.0.1", {assets:files}))).installable;
+  assert.equal(await check(assets), true);
+  assert.equal(await check(assets.slice(0,1)), false);
+  assert.equal(await check([{...assets[0], state:"starter"}, assets[1]]), false);
+  assert.equal(await check(assets.map(a => ({...a, browser_download_url:a.browser_download_url.replace("-go/", "/")}))), false);
 });

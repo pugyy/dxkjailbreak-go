@@ -41,7 +41,7 @@ const methods = [];
 //  而测试先打印 7 passed 再崩，报表误导）。
 const MOCK_BY_METHOD = {
   releaseHistory: { ok: true, versions: [{ version: "1.3.2", notes: "" }, { version: "1.3.0", notes: "" }] },
-  checkPluginUpdate: { ok: true, state: "available", latestTag: "v1.4", releaseUrl: "https://github.com/pugyy/dxkjailbreak/releases/tag/v1.4" },
+  checkPluginUpdate: { ok: true, state: "available", installable: true, latestTag: "v1.4.0", releaseUrl: "https://github.com/pugyy/dxkjailbreak-go/releases/tag/v1.4.0" },
   status: { ok: true, version: "fixture", selfcheck: { ok: true } },
   preset: { ok: true, presets: [{ id: "dxkjailbreak", title: "fixture", isDefault: true, isSingleCard: true }], singleCard: "dxkjailbreak", singleCardPresent: true, default: "dxkjailbreak" },
   patches: { ok: true, patches: [], summary: { total: 0, applied: 0, pending: 0, absent: 0, optional: 0 } },
@@ -136,7 +136,7 @@ if (updateButton) {
   await first;
 }
 ok("设置页检查更新，单次操作只发一次请求", methods.filter(m => m === "checkPluginUpdate").length === 1);
-ok("设置页显示发现的新版本", descendants.some(n => n.role === "status" && n.textContent.includes("v1.4")));
+ok("设置页显示发现的新版本", descendants.some(n => n.role === "status" && n.textContent.includes("v1.4.0")));
 // 发行说明链接与「安装更新」按钮是点击检查后才创建的节点：descendants 是点击前的快照，
 // 这里重新遍历一次活树（旧断言靠 status.children 活引用才碰巧通过）。
 const live = [];
@@ -151,9 +151,15 @@ if (process.env.DXK_DEBUG) {
   console.log("DEBUG 所有 span:", live.filter((n) => n.tagName === "SPAN").map((n) => `[${n._text.slice(0, 12)}]children=${n.children?.length}`).join(" ; "));
 }
 ok("新版提示包含发行说明链接", live.some(n =>
-  n.href === "https://github.com/pugyy/dxkjailbreak/releases/tag/v1.4" && n.textContent === "查看发行说明"));
+  n.href === "https://github.com/pugyy/dxkjailbreak-go/releases/tag/v1.4.0" && n.textContent === "查看发行说明"));
 ok("发现新版时提供安装更新按钮（独立于状态区，写状态不会摘掉它）", live.some(n =>
   n.tagName === "BUTTON" && n.textContent === "安装更新"));
+
+const hasInstall = n => (n.tagName==="BUTTON" && n.textContent==="安装更新") || (n.children ?? []).some(hasInstall);
+MOCK_BY_METHOD.checkPluginUpdate.installable = false;
+await updateButton.listeners.click();
+ok("缺少手机版发行资产时只保留说明入口", descendants.some(n => n.role === "status" && n.textContent.includes("校验文件")) &&
+  !hasInstall(root));
 
 const hq = hqView();
 const updateBridge = hq.type().props.children.find(node => node?.props?.key === "update");

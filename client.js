@@ -253,7 +253,7 @@ function setUiLanguageMode(mode) {
   } catch { /* Keep the choice for this window when storage is unavailable. */ }
 }
 
-const EN_MAP = {};
+const EN_MAP = {"暂未提供完整的手机版安装包和校验文件。":"The mobile package and checksum are not both available yet."};
 Object.assign(EN_MAP, {
   "控制台请求失败（HTTP": "Console request failed (HTTP", "请求超时，请重试。": "Request timed out, please retry.",
   "新版本": "New version", "正在检查更新…": "Checking for updates…", "安装并重启": "Install and restart", "重试更新": "Retry update",
@@ -739,18 +739,20 @@ Object.assign(EN_MAP, {
 const APPEARANCE_KEY = "dxkjailbreak:appearance";
 const APPEARANCE_DEFAULTS = {material:"default",ink:"",image:"",tint:72,position:"center",eco:false,transparency:false};
 const APPEARANCE_STYLES = `
+  /* PixelWhale wraps the 0.3 scrollport in a display:contents layer, even
+     in active chats. Keep the direct path for hosts without that slot. */
   /* Stay in DSH's own scrollport. Its overlay and replacement composers own their layout. */
-  body [data-conversation-content][data-content-phase] > [data-conversation-scroll] > [data-composer-seat]:has([data-composer-card]) {
+  body :is([data-conversation-content][data-content-phase],[data-conversation-content][data-content-phase] > [class$="_layer"]) > [data-conversation-scroll] > [data-composer-seat]:has([data-composer-card]) {
     visibility:visible!important;
     --dsh-composer-text-max-height:clamp(64px,calc(var(--dsh-conversation-viewport-height,100dvh) - 166px),336px);
   }
-  body [data-conversation-content][data-content-phase] > [data-conversation-scroll]:not(:has([data-conversation-composer-overlay])) > [data-composer-seat]:has([data-composer-card]) {
+  body :is([data-conversation-content][data-content-phase],[data-conversation-content][data-content-phase] > [class$="_layer"]) > [data-conversation-scroll]:not(:has([data-conversation-composer-overlay])) > [data-composer-seat]:has([data-composer-card]) {
     position:sticky;bottom:0;margin-block-start:auto;flex:none;min-width:0;
   }
-  body [data-conversation-content]:is([data-content-phase=hero],[data-content-phase=settling]) > [data-conversation-scroll]:has(> [data-composer-seat] [data-composer-card]) {
+  body :is([data-conversation-content]:is([data-content-phase=hero],[data-content-phase=settling]),[data-conversation-content]:is([data-content-phase=hero],[data-content-phase=settling]) > [class$="_layer"]) > [data-conversation-scroll]:has(> [data-composer-seat] [data-composer-card]) {
     justify-content:flex-start;
   }
-  body [data-conversation-content]:is([data-content-phase=hero],[data-content-phase=settling]) > [data-conversation-scroll] > [data-composer-seat]:has([data-composer-card]) {
+  body :is([data-conversation-content]:is([data-content-phase=hero],[data-content-phase=settling]),[data-conversation-content]:is([data-content-phase=hero],[data-content-phase=settling]) > [class$="_layer"]) > [data-conversation-scroll] > [data-composer-seat]:has([data-composer-card]) {
     z-index:7;
   }
   body [data-conversation-content][data-content-phase=hero] [data-composer-seat] [class*="_composerHero"] {
@@ -759,7 +761,7 @@ const APPEARANCE_STYLES = `
   /* DSH centers the full welcome stack, including 32px of bottom padding.
      The pinned input keeps 4px. Restore the other 28px in the centering
      calculation without moving the workspace row or the input. */
-  body [data-conversation-content][data-content-phase=hero] > [data-conversation-scroll] > [data-composer-seat] [class*="_composerHero"] > :first-child:has([class*="_headline"]) {
+  body :is([data-conversation-content][data-content-phase=hero],[data-conversation-content][data-content-phase=hero] > [class$="_layer"]) > [data-conversation-scroll] > [data-composer-seat] [class*="_composerHero"] > :first-child:has([class*="_headline"]) {
     --dxk-hero-gap:max(0px,calc(var(--dsh-conversation-viewport-height,0px) - var(--dsh-composer-height,0px)));
     position:relative;
     bottom:min(var(--dxk-hero-gap),calc((var(--dxk-hero-gap) + 28px) / 2));
@@ -771,17 +773,17 @@ const APPEARANCE_STYLES = `
   /* A streaming transcript changes height on every turn. Keep the mounted
      editor relative to the chat panel, outside the scrollable message flow.
      DSH's own seat observer also measures attachments and the pending queue. */
-  body [data-conversation-content][data-content-phase=active] > [data-conversation-scroll]:not(:has([data-conversation-composer-overlay])) > [data-composer-seat]:has([data-composer-card]):not(:has([data-chain-overlay-fallback][style*="none"])) {
+  body :is([data-conversation-content][data-content-phase=active],[data-conversation-content][data-content-phase=active] > [class$="_layer"]) > [data-conversation-scroll]:not(:has([data-conversation-composer-overlay])) > [data-composer-seat]:has([data-composer-card]):not(:has([data-chain-overlay-fallback][style*="none"])) {
     position:absolute;inset:auto calc(var(--dsh-scrollbar-width,12px) + 2px) 0 0;
     margin:0;z-index:7;min-width:0;
   }
-  body [data-conversation-content][data-content-phase=active] > [data-conversation-scroll]:not(:has([data-conversation-composer-overlay])) > [data-composer-seat]:has([data-trigger-menu]) { z-index:9 }
-  body [data-conversation-content][data-content-phase=active] > [data-conversation-scroll]:not(:has([data-conversation-composer-overlay])):has(> [data-composer-seat] [data-composer-card]):not(:has(> [data-composer-seat] [data-chain-overlay-fallback][style*="none"]))::after {
+  body :is([data-conversation-content][data-content-phase=active],[data-conversation-content][data-content-phase=active] > [class$="_layer"]) > [data-conversation-scroll]:not(:has([data-conversation-composer-overlay])) > [data-composer-seat]:has([data-trigger-menu]) { z-index:9 }
+  body :is([data-conversation-content][data-content-phase=active],[data-conversation-content][data-content-phase=active] > [class$="_layer"]) > [data-conversation-scroll]:not(:has([data-conversation-composer-overlay])):has(> [data-composer-seat] [data-composer-card]):not(:has(> [data-composer-seat] [data-chain-overlay-fallback][style*="none"]))::after {
     content:"";display:block;flex:0 0 var(--dsh-composer-height,136px);pointer-events:none;overflow-anchor:none;
   }
   /* Recover a real but clipped editor. The spacer belongs to the absolute
      layout only. In sticky mode the seat itself reserves exactly that space. */
-  body [data-content-phase=active] > [data-conversation-scroll][data-dxk-dock-repair]:not(:has([data-conversation-composer-overlay])) {
+  body :is([data-content-phase=active],[data-content-phase=active] > [class$="_layer"]) > [data-conversation-scroll][data-dxk-dock-repair]:not(:has([data-conversation-composer-overlay])) {
     &:not(:has(> [data-composer-seat] [data-chain-overlay-fallback][style*="none"])) {
       &::after { display:none!important }
       & > [data-composer-seat]:has([data-composer-card]) {
@@ -800,12 +802,12 @@ const APPEARANCE_STYLES = `
     /* DSH reserves 176px beside a 640px minimum column. No drag range below that. */
     width:clamp(0px,calc(100% - 816px),10px);
   }
-  body [data-conversation-content]:not(:has(> [data-conversation-scroll] > [data-composer-seat] [data-composer-card])) > [data-width-handle] {
+  body [data-conversation-content]:not(:has(> [data-conversation-scroll] > [data-composer-seat] [data-composer-card],> [class$="_layer"] > [data-conversation-scroll] > [data-composer-seat] [data-composer-card])) > [data-width-handle] {
     display:none;
   }
   @supports (anchor-scope: --dxk-input-card) and (top:anchor(top)) {
     body [data-conversation-content] { anchor-scope:--dxk-input-card }
-    body [data-conversation-content] > [data-conversation-scroll] > [data-composer-seat] [data-composer-card] {
+    body :is([data-conversation-content],[data-conversation-content] > [class$="_layer"]) > [data-conversation-scroll] > [data-composer-seat] [data-composer-card] {
       anchor-name:--dxk-input-card;
     }
     body [data-conversation-content] > [data-width-handle] {
@@ -891,6 +893,22 @@ const APPEARANCE_STYLES = `
   @container dxk-input (max-width:415px) {
     .dxk-compact-tools select.dxk-compact-model { flex-basis:calc(100% - 8em - 7px) }
     .dxk-compact-tools select.dxk-compact-model:only-of-type { flex-basis:100% }
+  }
+  /* The Android shell reserves its own status and navigation bars. Fixed
+     overlays live outside its inset root. Avoid adding the insets twice. */
+  html[data-dsh-app-layout] body .dxk-dialog-mask {
+    top:var(--dsh-app-inset-top,0px)!important;
+    bottom:var(--dsh-app-inset-bottom,0px)!important;
+    height:auto!important;max-height:100dvh;
+  }
+  html[data-dsh-app-layout] .dxk-dialog-mask > div {max-height:100%!important;overflow:auto}
+  html[data-dsh-app-layout] body > .dxk-input-feedback {
+    bottom:calc(clamp(28px,11dvh,108px) + max(env(safe-area-inset-bottom,0px),var(--dsh-app-inset-bottom,0px)));
+  }
+  @media (pointer:coarse) {
+    [data-dxk-compact] .dxk-compact-tools > :is(button,select) {min-height:44px}
+    body .dxk-input-recovery button {min-height:44px}
+    body .dxk-compact-wrap {padding-inline:clamp(6px,3vw,16px)}
   }
   /* A layout row under the scrollport, never a floating button over a message. */
   [data-conversation-content] > .dxk-input-recovery {
@@ -2236,6 +2254,12 @@ const shellModules = {
   "@deepseek-ai/dsh-client-ui-sidebar-right/SidebarRight.module.css": "OUqwTW",
   "@deepseek-ai/dsh-client-ui-sidebar-browser/Browser.module.css": "qWvkEq",
   "@deepseek-ai/dsh-client-ui-subagent/SubagentHeaderLineage.module.css": "oXE0lW",
+  "@deepseek-ai/dsh-client-ui-subagent/SubagentCatalog.module.css": "oXE0lW",
+  "@deepseek-ai/dsh-client-ui-account-notifications/AccountNotifications.module.css": "KrzJGG",
+  "@deepseek-ai/dsh-client-ui-jobs/JobActivityViews.module.css": "foD-wG",
+  "@deepseek-ai/dsh-client-ui-session-panel/SessionPanel.module.css": "_4AvF3W",
+  "@deepseek-ai/dsh-client-ui-session-panel/ActivitySection.module.css": "dxkAct",
+  "@deepseek-ai/dsh-client-ui-plugin-market/DiscoverSection.module.css": "dxkMkt",
   "@deepseek-ai/dsh-client-ui-subagent/SidebarChat.module.css": "wrucma",
   "@deepseek-ai/dsh-client-ui-trajectory/TrajectoryTable.module.css": "haSm5q",
   "@deepseek-ai/dsh-client-ui-schedule/TaskManagerPage.module.css": "S0jZwq",
@@ -2889,6 +2913,40 @@ body[data-dxk-material] :is([data-markdown-variant],[data-document-markdown],[da
   body[data-dxk-material] [data-shortcut-modal="settings"] .RotMhW_search:focus-within { outline:2px solid Highlight }
 }
 
+/* 0.3 moves the job list to the session panel and uses a popover tree
+   with variable-height labels. Keep host positioning and drawer gestures. */
+body[data-dxk-material] ._4AvF3W_panel[data-session-panel=overlay],
+body[data-dxk-material] .dxkMkt_dialog {
+  background:var(--dxk-speckle),var(--dxk-glint),var(--dxk-popup-fill);
+  box-shadow:var(--dxk-key-drop),var(--dxk-depth);backdrop-filter:var(--dxk-popup-filter);
+}
+body[data-dxk-material] :is(.dxkMkt_card,.dxkMkt_search,.dxkMkt_sourceRow) {
+  border-color:var(--dxk-cut-line);border-radius:14px;
+  background:var(--dxk-card-sheen),var(--dxk-inlay);box-shadow:var(--dxk-card-edge);
+}
+body[data-dxk-material] .dxkAct_rowInteractive:is(:hover,:focus-visible) {
+  border-radius:10px;background:var(--dxk-capsule),var(--dxk-active-slab);box-shadow:var(--dxk-rim)
+}
+body[data-dxk-material] .oXE0lW_menu[data-subagent-panel] {
+  max-height:min(560px,calc(100dvh - 96px));border:0;
+  & .oXE0lW_menuBody {margin-right:0}
+  & .oXE0lW_menuBody > [role=tree] > .oXE0lW_node {margin-left:0}
+  & .oXE0lW_secondaryLabel {color:color-mix(in srgb,var(--dsw-alias-label-primary,CanvasText) 75%,transparent)}
+  & :is(.oXE0lW_sidebarSpace,.oXE0lW_sidebarButton) {align-self:center;margin:0;width:28px;height:28px}
+}
+@media (pointer:coarse) {
+  body[data-dxk-material] .oXE0lW_menu[data-subagent-panel] {
+    & :is(.oXE0lW_sidebarButton,.oXE0lW_sidebarSpace) {width:44px;height:44px}
+    & .oXE0lW_row {align-items:center;padding:4px}
+    & .oXE0lW_clickarea {align-items:center;gap:4px}
+    & :is(.oXE0lW_disclosure,.oXE0lW_disclosureSpace) {width:32px;height:44px}
+    & .oXE0lW_metrics {max-width:34%}
+  }
+  body[data-dxk-material] .BynINW_frame[data-sidebar-drawer] > .BynINW_sidebarCol {
+    background:var(--dxk-speckle),var(--dxk-glint),var(--dxk-popup-fill);
+    backdrop-filter:var(--dxk-popup-filter);
+  }
+}
 /* Popups mounted outside the settings subtree share the same material and contrast. */
 body[data-dxk-material] {
   --dxk-popup-fill:color-mix(in srgb,var(--dxk-base) 79%,transparent);
@@ -2970,7 +3028,7 @@ body[data-dxk-material] .oXE0lW_menu {
     &:not([aria-disabled=true]):active {background-color:var(--dxk-pressed)}
   }
   & .oXE0lW_clickarea {margin:0;padding:0;gap:6px}
-  & .oXE0lW_clickarea:not(:has(.oXE0lW_sidebarButton))::after {content:"";flex:0 0 28px}
+  & .oXE0lW_clickarea:not(:has(.oXE0lW_sidebarButton,.oXE0lW_sidebarSpace,.oXE0lW_currentCheck))::after {content:"";flex:0 0 28px}
   & .oXE0lW_content {gap:2px}
   & .oXE0lW_label {font-weight:500}
   & .oXE0lW_currentLabel {font-weight:650}
@@ -3277,9 +3335,14 @@ function setShellFinish(enabled) {
   const sheet = document.createElement("style");
   sheet.id = "dxk-shell-finish";
   const names = new Map();
+  // 0.3 WebView publishes a module owner and a source-relative path.
+  // Older renderers use one data-plugin-css key. Never infer an owner from
+  // the basename alone: several packages have e.g. Rows.module.css.
   const resolve = tag => {
-    const key = tag?.dataset?.pluginCss;
-    if (!key || tag.tagName !== "STYLE" || !Object.hasOwn(shellModules,key)) return false;
+    if (tag?.tagName !== "STYLE") return false;
+    const { pluginCss, plugin, path } = tag.dataset;
+    const key = pluginCss || (plugin && path && plugin + "/" + path.split("/").pop());
+    if (!key || !Object.hasOwn(shellModules,key)) return false;
     const prefix = shellModules[key];
     const result = /\.([a-zA-Z_-][\w-]{4,10}?)_([a-zA-Z][a-zA-Z0-9]*)\b/.exec(tag.textContent);
     if (!result || result[1] === (names.get(prefix) || prefix)) return false;
@@ -3290,20 +3353,27 @@ function setShellFinish(enabled) {
     sheet.textContent = names.size ? shellFinishCSS.replace(/\.([a-zA-Z_-][\w-]{4,10})_(?=[a-zA-Z])/g,
       (match,key) => names.has(key) ? "." + names.get(key) + "_" : match) : shellFinishCSS;
   };
-  head.querySelectorAll("style[data-plugin-css]").forEach(resolve);
+  const sources = 'style[data-plugin-css],style[data-plugin][data-path]';
+  head.querySelectorAll(sources).forEach(resolve);
   render();
   head.appendChild(sheet);
   let styleFrame = 0;
   const added = window.MutationObserver && new MutationObserver(records => {
     let changed = false;
-    for (const record of records) for (const node of record.addedNodes) {
-      if (resolve(node)) changed = true;
+    for (const record of records) {
+      // DocumentStyles can update an existing style node in place.
+      if (record.target === sheet) continue;
+      if (record.target.tagName === "STYLE") {
+        if (resolve(record.target)) changed = true;
+      } else for (const node of record.addedNodes) {
+        if (resolve(node)) changed = true;
+      }
     }
     if (changed && !styleFrame) {
       styleFrame = window.requestAnimationFrame(() => {styleFrame = 0;if (sheet.isConnected) render();});
     }
   });
-  added?.observe(head,{childList:true});
+  added?.observe(head,{childList:true,subtree:true});
 
   // Move a paint-only highlight. Navigation, focus and the elements themselves belong to DSH.
   const calm = window.matchMedia("(prefers-reduced-motion:reduce), (forced-colors:active)");
@@ -3743,8 +3813,9 @@ function renderAppearancePane() {
     ["celadon","青瓷","青绿色釉面，柔和边光"],
     ["paper","纸纹","细密纸纹，适合长时间阅读"],
   ];
+  // The label is the 44px touch target. Don't let Go enlarge the indicator itself.
   const radios = styles.map(([value]) => el("input", {
-    type:"radio", name:group+"material", value,
+    type:"radio", "data-dsh-adapt":"off", name:group+"material", value,
     onchange:event => { if (event.target.checked) commit({material:value}); },
   }));
   const cards = styles.map(([value,name,note], index) => el("label", {className:"dxk-ap-mode",title:note}, [
@@ -3758,7 +3829,7 @@ function renderAppearancePane() {
   ]);
   const samples = el("div",{className:"dxk-ap-modes",role:"radiogroup","aria-label":"显示风格"},cards);
   const effects = ["均衡","轻量"].map((name,index) => el("input",{
-    type:"radio",name:group+"effects",value:index?"eco":"balanced",
+    type:"radio","data-dsh-adapt":"off",name:group+"effects",value:index?"eco":"balanced",
     onchange:event => { if (event.target.checked) commit({eco:!!index}); },
   }));
   const effectsRow = el("div",{className:"dxk-ap-choice",role:"radiogroup","aria-label":"渲染效果"},
@@ -4443,6 +4514,11 @@ function renderReleaseCheck(api, buttonStyle = C.btn) {
           return;
         }
         if (result.state === "available") {
+          if (result.installable !== true) {
+            status.textContent = T("发现新版本 ") + result.latestTag + "。" + T("暂未提供完整的手机版安装包和校验文件。");
+            actions.replaceChildren(el("a", { href: result.releaseUrl, target: "_blank", rel: "noopener noreferrer", text: "查看发行说明" }));
+            return;
+          }
           // 动作区与状态区分开：安装过程要写状态，写状态不能把按钮自己清出 DOM（旧实现的按钮是
           // status 的子节点，status.textContent="" 会连按钮一起摘掉 → 全程零反馈且无法重试）。
           const target = String(result.latestTag || "").replace(/^v/, "");
@@ -4688,7 +4764,7 @@ function drawConsole(api, root, selection) {
       updateButton,
       el("a", {
         className: "dxk-star",
-        href: "https://github.com/pugyy/dxkjailbreak",
+        href: "https://github.com/pugyy/dxkjailbreak-go",
         target: "_blank",
         rel: "noopener noreferrer",
         "aria-label": "在 GitHub 上为项目点 Star",
@@ -4700,10 +4776,10 @@ function drawConsole(api, root, selection) {
       el("span", { text: "by dxk" }),
       el("span", { "aria-hidden": "true", text: "·" }),
       el("a", {
-        href: "https://github.com/pugyy/dxkjailbreak",
+        href: "https://github.com/pugyy/dxkjailbreak-go",
         target: "_blank",
         rel: "noopener noreferrer",
-        text: "github.com/pugyy/dxkjailbreak",
+        text: "github.com/pugyy/dxkjailbreak-go",
       }),
       el("span", { text: "您的 Star 是我继续维护的动力！" }),
     ]),
@@ -6694,7 +6770,7 @@ function DxkCompactField(p) {
   const blocked = !!(removed || p.disabled || p.blocked || !id || !actions || !input ||
     (sub && (sub.address?.mode !== "continuable" || !sub.parentAvailable)));
   const busy = input?.phase === "submitting" || input?.phase === "adjudicating";
-  const structured = !!(input?.occurrences?.length || keyboard?.draftSnapshot?.references?.length || keyboard?.draftSnapshot?.command || input?.claim);
+  const structured = !!(input?.occurrences?.length || keyboard?.draftSnapshot?.references?.length || keyboard?.draftSnapshot?.quotes?.length || keyboard?.draftSnapshot?.command || input?.claim);
   const mode = running && busyEnter === "steer" && keyboard?.submit ? "steer" : "queue";
   let attachments = [];
   try { if (ids.length) attachments = p.resolveDraftAttachments?.(ids) ?? []; } catch {}
@@ -6839,7 +6915,7 @@ function watchInputViewport(renderer) {
     const panel = Array.from(document.querySelectorAll('[data-conversation-content][data-content-phase="active"][data-conversation-session]'))
       .find(node => (!selected || node.dataset.conversationSession === selected) &&
         !node.closest('[hidden],[inert],[aria-hidden="true"]') && node.getClientRects().length);
-    const scroll = panel?.querySelector(":scope > [data-conversation-scroll]");
+    const scroll = panel?.querySelector(':scope > [data-conversation-scroll], :scope > [class$="_layer"] > [data-conversation-scroll]');
     const seat = scroll?.querySelector(":scope > [data-composer-seat]");
     const card = seat?.querySelector("[data-composer-card]");
     if (!card || !card.querySelector("[data-composer-input]") || card.closest('[hidden],[inert],[aria-hidden="true"]') ||
@@ -7437,10 +7513,14 @@ function RewindButton(props) {
       const anchor = wrapRef.current;
       if (!menu || !anchor) return;
       const rect = anchor.getBoundingClientRect();
-      const { width, height } = menu.getBoundingClientRect();
       const view = window.visualViewport;
       const left = view?.offsetLeft || 0, top = view?.offsetTop || 0;
       const h = view?.height || window.innerHeight, w = view?.width || window.innerWidth;
+      // The soft keyboard can shrink visualViewport without changing dvh.
+      const maxHeight = Math.max(1,h - 16)+"px", maxWidth = Math.max(1,w - 16)+"px";
+      if (menu.style.maxHeight !== maxHeight) menu.style.maxHeight = maxHeight;
+      if (menu.style.maxWidth !== maxWidth) menu.style.maxWidth = maxWidth;
+      const { width, height } = menu.getBoundingClientRect();
       const above = rect.top - height - 6;
       const y = above >= top + 8 ? above : rect.bottom + 6;
       const nextTop = Math.max(top+8,Math.min(y,top+h-height-8))+"px";

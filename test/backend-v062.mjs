@@ -22,9 +22,9 @@ const api = await import(pathToFileURL(path.join(ROOT, "lib", "console-api.js"))
     const r = policy.readCheckCache(home, 600000);
     ok("写后读回一致", r && r.ok === true && r.latestTag === "v1.2.3");
     ok("TTL=0 即过期", policy.readCheckCache(home, 0) === null);
-    ok("缓存文件落盘", fs.existsSync(path.join(home, "dxkjailbreak", "update-check-cache.json")));
+    ok("缓存文件落盘", fs.existsSync(path.join(home, "dxkjailbreak", "update-check-cache-go.json")));
     // 坏文件容错：写垃圾进去，读回应为 null 而不是抛
-    fs.writeFileSync(path.join(home, "dxkjailbreak", "update-check-cache.json"), "{{{bad json");
+    fs.writeFileSync(path.join(home, "dxkjailbreak", "update-check-cache-go.json"), "{{{bad json");
     ok("坏缓存容错 null", policy.readCheckCache(home, 600000) === null);
   } finally { fs.rmSync(home, { recursive: true, force: true }); }
 }

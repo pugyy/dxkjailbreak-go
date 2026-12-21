@@ -513,6 +513,12 @@ test("compact fallback uses the current draft, handles IME, and never invokes un
   editor.onChange({target:{value:"edit"}});
   assert.deepEqual(wrote,["edit"]);
   const key={key:"Enter",preventDefault(){},stopPropagation(){}};
+  const quoted=field({keyboard:{...props.keyboard,draftSnapshot:{quotes:[{text:"quote"}]}}});
+  assert.equal(quoted.readOnly,true);
+  quoted.onChange({target:{value:"erase"}});
+  quoted.onKeyDown(key);
+  assert.deepEqual(wrote,["edit"]);
+  assert.deepEqual(sent,[]);
   editor.onCompositionStart();editor.onKeyDown(key);editor.onCompositionEnd();
   editor.onKeyDown({...key,nativeEvent:{isComposing:true}});
   editor.onKeyDown({...key,shiftKey:true});

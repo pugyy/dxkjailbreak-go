@@ -70,5 +70,44 @@ try {
   console.log("FAIL 运行期异常 — " + e.message);
 }
 
+// Exercise the bundled material mapper against both generations of DSH.
+{
+  const owner = "@deepseek-ai/dsh-client-ui-subagent";
+  const catalog = { tagName:"STYLE", dataset:{ plugin:owner, path:"src/client/SubagentCatalog.module.css" }, textContent:".l8Yn8G_menu{}" };
+  const legacy = { tagName:"STYLE", dataset:{ pluginCss:owner+"/SubagentHeaderLineage.module.css" }, textContent:".Old123_menu{}" };
+  let sheet, notify, bundle;
+  const idle = () => {};
+  class Observer {
+    constructor(callback) { notify = callback; }
+    observe() {}
+    disconnect() { notify = null; }
+  }
+  const document = {
+    head:{ querySelectorAll:()=>[catalog], appendChild:node=>{ sheet=node; } },
+    createElement:()=>({isConnected:true,remove(){sheet=null;}}),
+    addEventListener:idle,removeEventListener:idle,
+  };
+  const window = {
+    __ModuleLoader__:{load:value=>{bundle=value;}}, MutationObserver:Observer,
+    matchMedia:()=>({addEventListener:idle,removeEventListener:idle}),
+    requestAnimationFrame:fn=>{fn();return 0;},
+  };
+  const code = src.replace("module.exports = { name:", "window.finish=setShellFinish;module.exports = { name:");
+  new Function("window","document","MutationObserver",code)(window,document,Observer);
+  bundle.factory(()=>({}));
+  window.finish(true);
+  ok("Go 0.3 从样式归属和路径匹配子智能体面板", sheet.textContent.includes(".l8Yn8G_menu"));
+  notify([{target:document.head,addedNodes:[{...catalog,dataset:{...catalog.dataset,plugin:"unrelated"},textContent:".Wrong1_menu{}"}]}]);
+  ok("忽略不同模块的同名样式", !sheet.textContent.includes(".Wrong1_menu"));
+  catalog.textContent="._NEW42_menu{}";
+  notify([{target:catalog,addedNodes:[]}]);
+  ok("同一节点原地更新可重映射", sheet.textContent.includes("._NEW42_menu"));
+  notify([{target:document.head,addedNodes:[legacy]}]);
+  ok("接受旧版样式标记",sheet.textContent.includes(".Old123_menu"));
+  window.finish(false);
+  ok("还原默认主题后清理监听和样式", !notify && !sheet);
+}
+
+
 console.log("\n" + pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

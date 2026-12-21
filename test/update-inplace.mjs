@@ -18,12 +18,12 @@ const TAR = process.platform === "win32" ? path.join(process.env.SystemRoot || "
 const PKG_NAME = "dxkjailbreak";
 
 /** 造一个最小发行 tgz（package/ 下 package.json + lib/index.js + README），files 与内容一致。 */
-function makeTgz(dir, version) {
+function makeTgz(dir, version, repo = "pugyy/dxkjailbreak-go") {
 	const src = path.join(dir, "src");
 	fs.mkdirSync(path.join(src, "package", "lib"), { recursive: true });
 	fs.writeFileSync(path.join(src, "package", "package.json"), JSON.stringify({
 		name: PKG_NAME, version, type: "module", main: "lib/index.js",
-		files: ["lib", "README.md"], repository: { type: "git", url: "git+https://github.com/pugyy/dxkjailbreak.git" },
+		files: ["lib", "README.md"], repository: { type: "git", url: "git+https://github.com/" + repo + ".git" },
 	}, null, 2));
 	fs.writeFileSync(path.join(src, "package", "lib", "index.js"), `export const version = ${JSON.stringify(version)};\n`);
 	fs.writeFileSync(path.join(src, "package", "README.md"), version + "\n");
@@ -37,11 +37,12 @@ if (!process.env.DXK_INPLACE_CHILD) {
 	const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "dxk-inplace-"));
 	try {
 		const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url)], {
-			env: { ...process.env, DSH_HOME: path.join(tmp, "home"), DSH_SURFACE: "desktop", DXK_INPLACE_CHILD: "1", DXK_TMP: tmp, NO_PROXY: "127.0.0.1,localhost" },
+			env: { ...process.env, DSH_HOME: path.join(tmp, "home"), DSH_SURFACE: "web", DXK_INPLACE_CHILD: "1", DXK_TMP: tmp, NO_PROXY: "127.0.0.1,localhost" },
 			stdio: "inherit", timeout: 300000,
 		});
-		process.exit(r.status ?? 1);
+		process.exitCode = r.status ?? 1;
 	} finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+	process.exit(process.exitCode);
 }
 
 // ── 子进程 ──
@@ -63,17 +64,20 @@ const ok = (label, cond) => { if (cond) { pass++; console.log(`ok   ${label}`); 
 const STAGE = path.join(TMP, "stage");
 fs.mkdirSync(STAGE, { recursive: true });
 const site141 = makeTgz(TMP, "1.4.1");
-fs.mkdirSync(path.join(TMP, "stage"), { recursive: true });
-execFileSync(TAR, ["-xzf", site141, "-C", path.join(TMP, "stage")], { stdio: "ignore" });
-spawnSync("robocopy", [path.join(TMP, "stage"), SITE, "/E", "/NFL", "/NDL", "/NJH", "/NJS", "/NP"], { stdio: "ignore" });
-const prof = path.join(HOME, "profiles", "desktop");
+execFileSync(TAR, ["-xzf", site141, "-C", STAGE], { stdio: "ignore" });
+fs.cpSync(path.join(STAGE, "package"), SITE, { recursive: true });
+const prof = path.join(HOME, "profiles", "web");
 fs.mkdirSync(path.join(prof, "node_modules"), { recursive: true });
 fs.symlinkSync(SITE, path.join(prof, "node_modules", PKG_NAME), "junction");
 const manifest = path.join(prof, "package.json");
-fs.writeFileSync(manifest, JSON.stringify({ name: "dsh-profile-desktop", private: true, dependencies: { [PKG_NAME]: "link:" + SITE.replace(/\\/g, "/") } }, null, 2));
+fs.writeFileSync(manifest, JSON.stringify({ name: "dsh-profile-web", private: true, dependencies: { [PKG_NAME]: "link:" + SITE.replace(/\\/g, "/") } }, null, 2));
 const manifestBefore = fs.readFileSync(manifest, "utf8");
 
 const U = await import(pathToFileURL(path.join(ROOT, "lib", "update.js")).href);
+const { validateArchive } = await import(pathToFileURL(path.join(ROOT, "lib", "community.js")).href);
+const desktop = makeTgz(TMP, "9.9.8", "pugyy/dxkjailbreak");
+await assert.rejects(validateArchive(desktop, "9.9.8"), /安装包身份/);
+ok("拒绝同名的桌面发行包，原版本不变", ver() === "1.4.1");
 const fakeRelease = (version, tgz) => ({ ref: "v" + version, id: "v" + version, version, latest: true, label: "v" + version, asset: tgz, sums: "", url: "" });
 const services = (version, tgz) => ({
 	listReleases: async () => ({ rows: [fakeRelease(version, tgz)], error: "" }),
@@ -125,7 +129,7 @@ const services = (version, tgz) => ({
 	const plain = path.join(prof, "node_modules", PKG_NAME);
 	fs.mkdirSync(plain, { recursive: true });
 	fs.writeFileSync(path.join(plain, "package.json"), JSON.stringify({ name: PKG_NAME, version: "1.0.0" }));
-	fs.writeFileSync(manifest, JSON.stringify({ name: "dsh-profile-desktop", private: true, dependencies: { [PKG_NAME]: "file:./vendor/dxkjailbreak-5.5.5.tgz" } }, null, 2));
+	fs.writeFileSync(manifest, JSON.stringify({ name: "dsh-profile-web", private: true, dependencies: { [PKG_NAME]: "file:./vendor/dxkjailbreak-5.5.5.tgz" } }, null, 2));
 	const tgz = makeTgz(TMP, "5.5.5");
 	let managerCalled = false;
 	const r = await U.installForkRelease({ ref: "v5.5.5", channel: "stable", reason: "manual" }, {

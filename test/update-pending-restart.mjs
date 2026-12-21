@@ -20,7 +20,7 @@ const ok = (label, cond, extra) => { if (cond) { pass++; console.log("ok   " + l
 	const home = fs.mkdtempSync(path.join(os.tmpdir(), "dxk-pending-"));
 	process.env.DSH_HOME = home;
 	const api = await import(pathToFileURL(path.join(PKG, "lib", "console-api.js")).href);
-	const available = { ok: true, state: "available", latestTag: "v9.9.9", releaseUrl: "u", currentVersion: "1.0.0" };
+	const available = { ok: true, state: "available", installable:true, latestTag: "v9.9.9", releaseUrl: "u", currentVersion: "1.0.0" };
 	ok("available + 磁盘已是最新 → pending-restart", JSON.stringify(api.pendingRestartState(available, "9.9.9")) === JSON.stringify({ ...available, state: "pending-restart", installedVersion: "9.9.9", restartRequired: true }));
 	ok("latestTag 带 v、磁盘不带 v 也算一致", api.pendingRestartState({ ...available, latestTag: "9.9.9" }, "v9.9.9").state === "pending-restart");
 	ok("磁盘版本落后 → 仍是 available（给安装按钮）", api.pendingRestartState(available, "1.0.0").state === "available");
@@ -29,9 +29,20 @@ const ok = (label, cond, extra) => { if (cond) { pass++; console.log("ok   " + l
 	ok("非 available 状态原样返回", api.pendingRestartState({ ok: true, state: "current" }, "9.9.9").state === "current" && api.pendingRestartState({ ok: false, error: "x" }, "9.9.9").ok === false);
 	// 真实链路：checkPluginUpdate 读的是磁盘上的 package.json（与运行中版本相同 → 不进待重启态）
 	const pkg = JSON.parse(fs.readFileSync(path.join(PKG, "package.json"), "utf8"));
-	const real = await api.checkPluginUpdate();
-	ok("真实 checkPluginUpdate 走通（state ∈ current/ahead/available/unpublished；失败=网络）",
-		real.ok === false || ["current", "ahead", "available", "unpublished", "pending-restart"].includes(real.state), JSON.stringify(real).slice(0, 160));
+	const savedFetch = globalThis.fetch;
+	let real;
+	try {
+		globalThis.fetch = async url => {
+			if (url !== "https://api.github.com/repos/pugyy/dxkjailbreak-go/releases/latest") throw Error("wrong endpoint");
+			return Response.json({ tag_name: "v" + pkg.version, assets: [] });
+		};
+		real = await api.checkPluginUpdate(true);
+	} finally {
+		globalThis.fetch = savedFetch;
+	}
+	ok("手机版更新检查使用独立发行源", real.ok && real.state === "current");
+	const history = await api.releaseHistory();
+	ok("手机版更新记录从当前版本开始", history.ok && history.versions[0]?.version === pkg.version);
 	// 磁盘版本 = 运行中版本时绝不能报 pending-restart（否则首次打开就误报"待重启"）
 	ok("磁盘=运行中版本时不会误报 pending-restart", !(real.state === "pending-restart" && real.installedVersion === pkg.version));
 	fs.rmSync(home, { recursive: true, force: true });
@@ -70,7 +81,7 @@ const ok = (label, cond, extra) => { if (cond) { pass++; console.log("ok   " + l
 	ok("pending-restart：不给「安装更新」按钮", !actions.children.some((c) => c && c.textContent === "安装更新"));
 
 	// 回执 skipped:"current"（旧服务端/竞态下的形状）→ 成功态
-	reply = { ok: true, state: "available", latestTag: "v9.9.9", releaseUrl: "u" };
+	reply = { ok: true, state: "available", installable:true, latestTag: "v9.9.9", releaseUrl: "u" };
 	await button.events.click(); await flush();
 	const install = actions.children.find((c) => c && c.textContent === "安装更新");
 	ok("available：给「安装更新」按钮", !!install);

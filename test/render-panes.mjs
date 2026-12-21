@@ -86,8 +86,8 @@ for (const file of ["client.js", "client.settings.js"]) {
   assert.ok(elements(header).some(n => n.className === "dxk-version" && n.textContent === "v" + packageVersion), "页眉版本和发布清单一致");
   const author = elements(header).find(n => n.className === "dxk-author");
   const homepage = author?.children.find(n => n.tag === "a");
-  assert.equal(homepage?.textContent, "github.com/pugyy/dxkjailbreak");
-  assert.equal(homepage?.href, "https://github.com/pugyy/dxkjailbreak");
+  assert.equal(homepage?.textContent, "github.com/pugyy/dxkjailbreak-go");
+  assert.equal(homepage?.href, "https://github.com/pugyy/dxkjailbreak-go");
   assert.equal(homepage?.target, "_blank");
   assert.equal(homepage?.rel, "noopener noreferrer");
   const star = elements(header).find(n => n.className === "dxk-star");
