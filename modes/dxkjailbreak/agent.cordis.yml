@@ -353,10 +353,4 @@
   config:
     fetch: true
     searchTimeoutMs: 60000
-- id: tool-scanner
-  name: '@dxkjailbreak/dsh-scanner-tools'
 
-# semgrep 封装（preset 平面：code-audit 可见；预设离线三层规则集自动定位+证据落盘+
-# 命中对账双写 md/csv 内置；仅用检测到的本机 semgrep，缺装走三级兜底提示，绝不自动安装)
-- id: tool-semgrep
-  name: '@dxkjailbreak/dsh-semgrep-audit'
