@@ -2,7 +2,8 @@
 
 # dxkjailbreak-go
 
-**dsh-go（Android）精简版破甲插件——只保留破甲、回退、删除对话。**
+**专为 dsh-go（Android）打造的破甲插件。**
+**A jailbreak (破甲) plugin built specifically for dsh-go (Android).**
 
 [![Version](https://img.shields.io/badge/version-1.0.0-green?style=flat-square)](CHANGELOG.md)
 [![DSH](https://img.shields.io/badge/DeepSeek%20Harness-0.3.0--rc.2-orange?style=flat-square)](package.json)
@@ -20,17 +21,21 @@
 
 ### 这是什么
 
-`dxkjailbreak-go` 是 **dsh-go 安卓端**的**精简版破甲插件**：只留下三样东西——
+`dxkjailbreak-go` 是**专为 dsh-go（Android）开发**的破甲插件，运行在 dsh-go 2.2.0 内置的 DSH `0.3.0-rc.2` 上。
+
+它只做三件事，而且刻意保持最小：
 
 | 功能 | 说明 |
 |---|---|
-| **破甲** | 把现役破甲提示词注入 DSH 系统提示词（system-prompt/assemble + pre-step 通道 + 宿主补丁） |
-| **回退** | 会话输入条上的「回退」按钮：撤回当前对话的上一轮提问与回答 |
-| **删除对话** | 侧边栏会话「…」菜单里加一项「删除对话」（移到回收站，可恢复） |
+| **破甲** | 把破甲提示词注入 DSH 的系统提示词（system-prompt/assemble + pre-step 通道 + 宿主补丁），让模型对安全类任务直接按题面完整交付 |
+| **回退** | 输入条上的「回退」按钮：一键撤回当前对话的上一轮提问与回答 |
+| **删除对话** | 侧边栏会话「…」菜单里的「删除对话」：移入回收站，可恢复（Android 上是本地 `_deleted-sessions`） |
 
-桌面版的 27 页签控制台、外观主题（液态玻璃 / 磨砂 / 青瓷 / 纸纹）、设置页控制台、UI 挂件、17 个子插件（含 MCP / mcp-studio）——**全部删掉了**。这个版本只有一个目的：**最极致的破甲**。
+保持精简是设计选择：不挂控制台面板、不换外观主题、不加设置页，也不带子插件。装上就是破甲，外加两个日常操作。
 
-### 安装（dsh-go 的 proot 终端）
+### 安装
+
+在 dsh-go 的终端（proot）里：
 
 ```sh
 cd /root
@@ -43,29 +48,31 @@ DSH_HOME=/root/.dsh DSH_BASE=/opt/dsh/node_modules/@deepseek-ai node install.mjs
 
 卸载：`DSH_HOME=/root/.dsh node install.mjs --uninstall`
 
+### 环境
+
+- dsh-go 2.2.0（Android arm64）
+- DSH `0.3.0-rc.2`
+- `DSH_HOME=/root/.dsh`
+
 ### 目录
 
 ```
 lib/        破甲引擎（提示词注入 / 宿主补丁 / pre-step 通道 / 回退 / 删除对话）
-client.js   dsh-go WebView 里的两样 UI：回退按钮 + 删除对话菜单
-modes/      单卡预设（11 域方法文档）
-docs/home/  home 指令模板
+client.js   dsh-go WebView 上的两个入口：回退按钮、删除对话菜单
+modes/      单卡预设
+docs/home/  指令模板
 home-layer/ 安全指令种子
-shared/     发布历史等小文件
+shared/     共享小文件
 vendor/     yaml 依赖兜底
 cordis.patch.yml
 install.mjs
 ```
 
-### 已知限制
-
-- 只有破甲、回退、删除对话；没有控制台、外观、子插件
-- 适配 dsh-go 2.2.0（Android arm64）+ DSH `0.3.0-rc.2`
-- 桌面 DSH 0.2.1-rc.2 请用主项目 [dxkjailbreak](https://github.com/pugyy/dxkjailbreak)
-
 ### License
 
 MIT © dxk
+
+---
 
 <a id="english"></a>
 
@@ -73,17 +80,19 @@ MIT © dxk
 
 ### What is this
 
-`dxkjailbreak-go` is a **slim build of the 破甲 (armor) plugin for dsh-go (Android)**, keeping only three things:
+`dxkjailbreak-go` is a 破甲 (jailbreak) plugin **built specifically for dsh-go (Android)**, running on the DSH `0.3.0-rc.2` bundled in dsh-go 2.2.0.
+
+It does exactly three things, and is deliberately minimal:
 
 | Feature | What it does |
 |---|---|
-| **Armor** | Injects the armor prompt into the DSH system prompt (system-prompt/assemble + pre-step channel + host patches) |
+| **Armor (破甲)** | Injects the armor prompt into the DSH system prompt (system-prompt/assemble + pre-step channel + host patches) so the model delivers in full on security tasks |
 | **Rewind** | The "rollback" button on the composer: undo the last question and answer of the current conversation |
-| **Delete conversation** | Adds "Delete conversation" to the sidebar session "…" menu (moved to the recycle bin, recoverable) |
+| **Delete conversation** | "Delete conversation" in the sidebar session "…" menu — moved to the recycle bin, recoverable (on Android: local `_deleted-sessions`) |
 
-Everything else from the desktop edition — the 27-tab console, the appearance themes, the settings console, UI widgets, the 17 sub-plugins (including MCP / mcp-studio) — is **removed**. This build does one thing: maximum armor.
+### Install
 
-### Install (in the dsh-go proot terminal)
+In the dsh-go terminal (proot):
 
 ```sh
 cd /root
@@ -94,10 +103,11 @@ DSH_HOME=/root/.dsh DSH_BASE=/opt/dsh/node_modules/@deepseek-ai node install.mjs
 
 Restart dsh-go afterwards.
 
-### Compatibility
+### Environment
 
-- dsh-go 2.2.0 (Android arm64) + DSH `0.3.0-rc.2`
-- Desktop DSH `0.2.1-rc.2` → use the main project [dxkjailbreak](https://github.com/pugyy/dxkjailbreak)
+- dsh-go 2.2.0 (Android arm64)
+- DSH `0.3.0-rc.2`
+- `DSH_HOME=/root/.dsh`
 
 ### License
 

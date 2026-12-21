@@ -1,7 +1,7 @@
 {
   "name": "dxkjailbreak",
   "version": "1.0.0",
-  "description": "dxkjailbreak-go：dsh-go（Android）精简版破甲插件——只保留破甲提示词注入、回退与删除对话。",
+  "description": "dxkjailbreak-go：专为 dsh-go（Android）打造的破甲插件——破甲提示词注入、回退、删除对话。",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
