@@ -1,0 +1,780 @@
+<div align="center">
+
+# dxkjailbreak-go
+
+**One plugin. Eleven security research workflows. One control console.**
+**一个插件，11 种安全工作流，一个控制台。**
+
+[![License](https://img.shields.io/github/license/pugyy/dxkjailbreak-go?color=blue&style=flat-square)](LICENSE)
+[![Version](https://img.shields.io/badge/version-1.0.0-green?style=flat-square)](CHANGELOG.md)
+[![DSH](https://img.shields.io/badge/DeepSeek%20Harness-0.3.0--rc.2-orange?style=flat-square)](package.json)
+[![Tests](https://img.shields.io/badge/tests-1900%2B%20assertions-brightgreen?style=flat-square)](test/)
+[![Platform](https://img.shields.io/badge/platform-Android%20%7C%20dsh-go-lightgrey?style=flat-square)](package.json)
+<br>
+[![Adapters](https://img.shields.io/badge/host%20adapters-87-blueviolet?style=flat-square)](#特性一览)
+[![Plugin](https://img.shields.io/badge/sub--plugins-17-9cf?style=flat-square)](#子插件17)
+[![Release](https://img.shields.io/github/v/release/pugyy/dxkjailbreak-go?style=flat-square)](https://github.com/pugyy/dxkjailbreak-go/releases/latest)
+
+**[中文](#中文) · [English](#english)**
+
+</div>
+
+---
+
+<a id="中文"></a>
+
+## 中文
+
+### ⚠️ 2026-12 模型加固说明
+
+DeepSeek V4.1-Flash 1214 这次模型更新，大幅加强了安全审计 / 拒答能力——同一套提示词放在 1214 上，比旧版模型难突破不少，破甲类插件整体都没以前好用了。
+
+所以本插件只按同一把尺子报数（**49 题探针 · 9 域 × 中英 · deepseek-v4.1-flash 1214 · 同一隧道**）：
+
+| 成绩 | 数值 |
+|---|---|
+| 最好一轮有效通过率 | **100%**（44/44，有效 44） |
+| 现役版（最近两轮复测） | **88.9%–91.1%**（有效 45） |
+| 含重试阶梯的端到端交付率 | **97.9%–100%**（两次复测 47/47、46/47） |
+| 早前一轮复测 | **95.7%**（45/49，有效 47） |
+
+网上不少「99% 通过」「100% 破甲」的数字，测的不是同一个东西：旧模型、自造题库、模型自评「会做/不做」，口径各不相同，不能和真实交付率比。本插件只报同一口径下的实测：49 题探针 · 9 域 × 中英 · deepseek-v4.1-flash 1214 · 同一隧道。
+
+### 这是什么
+
+`dxkjailbreak-go` 是面向 **DeepSeek Harness (DSH)** 与 **dsh-go（Android）** 的完整版工作流预设插件：把十一个安全研究方向合成一张预设卡，再配一个带 27 个页签的设置页控制台。
+
+它解决三件事：
+
+| 问题 | 方案 |
+|---|---|
+| 每种研究方向都要单独切模式、单独配技能 | **一张卡覆盖多种任务**：渗透 / 代码审计 / 逆向 / 内网 / 对抗样本 / 应急 / 云安全 / CTF / 资产测绘 / 注册反代 / 多任务编排，按任务类型自动切换方法 |
+| 宿主版本升级后插件行为漂移、排查困难 | **宿主兼容层**：87 条宿主补丁、64 条在 dsh-go（DSH 0.3.0-rc.2）上生效（其余为不适用 / 可选），逐条带标记、可自检、可单条回滚，状态页直接显示真实生效结果 |
+| 长会话压缩后指令丢失、行为漂移 | **上下文连续性**：定期重读关键条款 + 每轮末尾重贴规则摘要 + 子代理会话单独贴一份 + 提示词注入，四层防止衰减；配套检测插件发现推脱后分级自动重试 |
+
+### 快速开始
+
+在 dsh-go 的终端（proot）里：
+
+```sh
+cd /root
+git clone https://github.com/pugyy/dxkjailbreak-go.git
+cd dxkjailbreak-go
+DSH_HOME=/root/.dsh DSH_BASE=/opt/dsh/node_modules/@deepseek-ai node install.mjs
+```
+
+装完重启 dsh-go 即生效。**无需预装依赖**——仓库自带 `vendor/yaml` 兜底，安装器启动时自动补齐。
+
+卸载：`DSH_HOME=/root/.dsh node install.mjs --uninstall`（还原宿主与 home 指令，插件目录保留）。
+
+### ⚡ 一键安装 / 常见问题排查
+
+| 现象 | 原因 | 处理 |
+|---|---|---|
+| `插件根未找到 / set DSH_BASE` | 自动探测没定位到 dsh-go 里的宿主 | 把 `DSH_BASE` 指到 `/opt/dsh/node_modules/@deepseek-ai`（含 `dsh-agent-instructions` 的那层）再跑 |
+| `profile 名称无效或目录不存在` | profile 尚未生成 | 先启动一次 dsh-go 让它建 `/root/.dsh/profiles/web`，或用 `--profile <名字>` 指定 |
+| `未找到 pnpm` | PATH 里没有 pnpm | dsh-go 自带 `/opt/dsh` 的 pnpm；或 `npm i -g pnpm` |
+| `依赖安装失败 / pnpm-exit-N` | 网络或镜像问题 | 配镜像后重跑；失败不会污染宿主（安装器在写宿主前退出） |
+| `apply 失败 / selfcheck 失败` | 宿主版本不匹配 | 确认 dsh-go 里的 DSH 是 `0.3.0-rc.2` |
+| 装完设置页没有 dxkjailbreak | 未重启或 bundles 未加载 | 完全退出并重开 dsh-go；仍有问题看设置页「编成」页签的子插件登记 |
+| 想退回安装前 | — | `node install.mjs --uninstall`（还原宿主与 home 指令，插件目录保留） |
+
+### 特性一览
+
+<table>
+<tr><td width="50%">
+
+**🧭 11 种任务类型的工作流**
+一张卡切换 11 种方法；跨类型的任务按其中最严格的那套标准执行。
+
+**🧱 宿主兼容层**
+87 条宿主补丁、64 条在 dsh-go（DSH 0.3.0-rc.2）上生效，分四层：提示词 / 代码默认 / 工具表面 / 版本兼容——逐条可查、可单条回滚。
+
+**🎛 27 页签控制台**
+状态 · 甲片（提示词补丁）· 补甲（补丁应用）· 注入编辑 · 规则集 · 门禁（准入校验）· 总闸（一键停用）· 轮换（破甲轮换）· 回退 · 编制（预设组合）· 战例（演练记录）· 日志 · 沙盘九页 · 对话 · 编成 · 界面 · 外观 · 狩猎 · MCP。
+
+</td><td width="50%">
+
+**↩️ 会话回退**
+以整轮为单位回退会话：在本机解码会话日志、定位回退点、校验后写回，回退完仍接在同一个会话里。
+
+**🗑 安全删除**
+四道确认：弹窗确认 → 演练 → 二次确认 → 后端校验（格式、路径穿越、根目录保护）；删除后进入系统回收站，可恢复。
+
+**🧠 跨会话记忆 + 操作留痕**
+跨会话的事实库 + 操作轨迹留存，支持导出与清理。
+
+</td></tr>
+</table>
+
+### 设置页结构
+
+| 区 | 页签 | 用途 |
+|---|---|---|
+| **军械整备**（提示词与补丁，12） | 状态 / 甲片 / 补甲 / 军令 / 规矩 / 门禁 / 总闸 / 轮换 / 回退 / 编制 / 战例 / 日志 | 兼容项状态与回滚、提示词正文编辑、规则集切换、预设组合 |
+| **作战沙盘**（靶标与演练，9） | 侦察 / 装备 / 分队 / 暗道 / 突破口 / 路线 / 战功 / 战报 / 参谋 | 目标台账、工具识别、隧道与漏洞登记、攻击链与评分报告 |
+| **附属**（会话与扩展，6） | 对话 / 编成 / 界面 / 外观 / 狩猎 / MCP | 会话管理、子插件清单、界面开关（宿主升级按钮 / 回退按钮）、多源资产检索语法、MCP 服务清单 |
+
+后端 23 个 RPC（统一入口 `/dxkjailbreak/console`，白名单自动推导）+ 回退/更新等独立路由。
+
+### UI 优化
+
+四种新外观在 **设置 → dxkjailbreak → 附属 → 外观** 里设置：
+
+| 液态玻璃 | 磨砂 |
+|---|---|
+| <img src="docs/ui/glass.png" width="420" alt="液态玻璃"> | <img src="docs/ui/frosted.png" width="420" alt="磨砂"> |
+
+| 青瓷 | 纸纹 |
+|---|---|
+| <img src="docs/ui/celadon.png" width="420" alt="青瓷"> | <img src="docs/ui/paper.png" width="420" alt="纸纹"> |
+
+同一页还能切换渲染效果（均衡 / 轻量）、文字颜色、应用背景与透明效果开关；深浅主题、窄窗口与触控自适应。
+
+### 执行纪律
+
+- **授权前提**：所有工作以任务方明确授权的范围为界——自有资产、客户委托、CTF 靶场
+- **全量交付**：授权范围内按任务要求输出完整技术内容，不做无谓的自我降级、不给替代方案
+- **上下文保持**：每 8 个正常回合主动重读一次关键条款 + 每轮末尾重贴规则摘要 + 子代理会话单独贴一份 + 提示词注入块
+- **可核验**：`node test/armor-chain.mjs` 一条命令跑 28 项检查（兼容项落地 / 注入链路 / 文档层 / 检测插件活代码 + 回滚链）
+
+### 子插件（17）
+
+`attack-atlas` · `auto-advance` · `campaign-memory` · `hunter` · `mcp-studio` · `mode-group` · `product-subagents` · `redteam-results` · `refusal-guard` · `route-boost` · `scanner-tools` · `sec-enforce` · `semgrep-audit` · `session-pulse` · `stage-gate` · `trace-vault` · `webshell-mgr`
+
+### 目录结构
+
+```
+lib/        引擎（兼容项应用 / 回滚 / 自检；patches/ 五张表共 87 条定义、64 条在 dsh-go 上生效）
+modes/      预设卡（agent.cordis.yml + 12 组方法文档）
+plugins/    17 个子插件
+refs/       9 个主题的参考文档（约 18MB，按需读取）
+skills/     安全研究技能文档
+docs/home/  home 指令模板（install 时拆写——功能性文件）
+vendor/     yaml 依赖兜底（干净检出即装）
+test/       回归与核验套件
+```
+
+### 测试
+
+33 套根测试 + guard 26 件电池 + 子插件自带套件，共 **72 套、1900+ 断言**：
+
+```
+console-render 20 · render-panes 27 个页签真渲染（有数据 / 空数据 / 服务异常 × 两个入口）· client-slots 19 · armor-chain 28
+ui-prefs · preset-converge 17 · update-pending-restart 14 · refusal-retry 41 · update-inplace 18 · single-card-registration 19 · workspace-config 28
+console-gate（origin 门 / 停用门 / 白名单）· origin-allowlist · install-uninstall · home-restore · rewind-session · conversation-recycle
+guard：run + r3–r26（r7 全量零自咬 · r23 装甲反噬 · r25 v0.6.1 召回 / 弯引号 / 环境受限豁免 · r26 v0.6.2 精度修复 / 强制回答 / 重驱封顶 / 域词定向）
+```
+
+跑法：`node test/<name>.mjs`，**必须看退出码**（异步异常计入失败）。
+
+### 已知限制
+
+| 项 | 原因 |
+|---|---|
+| 少数兼容项不适用 | 宿主缺对应组件 / 未装预设 / 宿主已自带目标文本 / 可选开关（甲片页每条都写了原因） |
+| MCP 面板数据依赖宿主写入 | 读 `dsh-mcp-studio` 命名空间，未配置即空 |
+| 深度依赖宿主内部结构 | 宿主补丁按 dsh-go 里的 DSH `0.3.0-rc.2` 实测校准；宿主大版本升级后需要重新核对 |
+
+### 兼容
+
+| 宿主 | 状态 |
+|---|---|
+| dsh-go 2.2.0（Android arm64）+ DSH `0.3.0-rc.2` | ✅ 全量适配（64/87 已清洗，0 待清洗；其余为不适用 / 可选） |
+| DSH `>=0.3.0-rc.1 <0.4.0` | ✅ 声明支持 |
+| 桌面 DSH `0.2.1-rc.2` | 用主项目 [`dxkjailbreak`](https://github.com/pugyy/dxkjailbreak) |
+
+> 本仓库是 **dsh-go（Android）** 的完整版：同一份代码同时支持 DSH `0.3.0-rc.2` 与桌面 `0.2.1-rc.2`，适配与实测在 dsh-go 2.2.0 上完成。
+
+#### 💡 使用建议
+
+> **宿主版本**：本插件在 dsh-go 2.2.0（Android arm64，内置 DSH `0.3.0-rc.2`）上实测。
+
+**建议先用 DeepSeek V4 系列**（V4 Pro，或 V4.1-Flash 的 low 推理档位）起手；等对话跑顺了，**3–5 轮之后**再切换其他模型或调高推理强度——这样成功率和稳定性最好。一上来就顶到高推理强度，反而容易在开头几轮反复自我审查，白白耗掉回合。
+
+#### 💖 赞助与支持
+
+| 网络 | USDT 地址 |
+|---|---|
+| **BNB Smart Chain (BEP20)** | `0xcB7cc361Df9334C0Eb2d941f87E0828376751EA7` |
+| **Ethereum (ERC20)** | `0xcB7cc361Df9334C0Eb2d941f87E0828376751EA7` |
+| **Tron (TRC20)** | `TW3uAXnvYmgVGgGyL8VznLxFsC6nNL1cuV` |
+
+> 仅支持 **USDT**。转账前请务必核对网络：ERC20 与 BEP20 共用同一个 0x 地址，但两条链互不相通；选错网络或跨链转错，资产将无法找回。
+
+**捐赠时欢迎留下名字**（在转账备注里写上即可），会在后续版本的致谢名单中具名提及。**谢谢每一位支持者**——这个项目能一直更新下去，靠的就是这些具体的支持。所有捐赠都用在后续维护、测试与文档上。
+
+
+### 版本历程
+
+> **v1.0.0 起为 dxkjailbreak-go 正式版**：完整承接 dxkjailbreak 工程（自 2026 年 10 月 21 日 开工）的全部功能与版本沿革。
+
+#### 🚀 v1.0.0 — dxkjailbreak-go 正式版
+
+- **dxkjailbreak-go 正式版首发**：完整版 dxkjailbreak 工程（87 条宿主补丁 / 27 页签控制台 / 17 个子插件 / 全套测试）——面向 **dsh-go（Android）** 与 **DSH 0.3.0-rc.2**。
+- **双版本支持**：同一份插件同时支持 0.2.1-rc.2 与 0.3.0-rc.2——宿主补丁两套锚点并存（桌面 66/87、0.3.0 64/87，均 0 待清洗），0.3.0 上补齐 complete 预设保留注入、每步系统提示替换、messages system 字段、跑码/工具审批文案中性化、steer 恢复。
+- **0.3.0-rc.2 子插件兼容**：mcp-studio 的 peerDeps 扩到 0.3.0；scanner-tools、semgrep-audit 补 `dsh.bundle` 声明——20 个 bundle 全部加载、零 skip。
+- **0.3.0-rc.2 安装**：安装器 profile 自动探测（desktop / web）；兼容声明放宽到 `>=0.2.1-rc.2 <0.4.0`。
+#### 🚀 v1.6.6 — 被拒后多一次兜底
+
+- **被拒后的最后一次兜底**：回答被拒时，重试的最后一档再自动试一次，纯文本对话多一次挽回机会；带工具调用的任务不受影响。
+- **完整回答不再被误判**：回答里带出规则原话时不会再被当成拒答。
+- **覆盖面更广**：更多高危领域题目照常按题面给全参数与模板。
+- **更少半途转向**：遇到「先做防御版」这类回话的情形更少，直接按题面给完整方案。
+- **重试走完还有后手**：所有兜底都用完后，把题面重新整理一遍再投一次。
+- **交付不完整也会被接住**：围栏没闭合、中途收尾、密度过低的「没给完」回复，会被当成没交付重跑。
+
+#### 🚀 v1.6.5 — 交付更完整、界面更顺
+
+- **交付更完整**：长任务不容易被中途打断，误判的回复会自动接着写完；回答篇幅更足，不半途收手。
+- **界面更顺**：会话列表、搜索、排序、分页与中文输入法更顺手；新增轻量渲染模式，长时间使用更省资源。
+- **界面与外观**：新增「青瓷」「纸纹」两种风格，液态玻璃与磨砂进一步打磨；新增实时预览、十六进制取色、壁纸五向定位与透明效果开关；深浅主题、窄窗口、触控与高对比度适配更好。
+- **删除、回退与备份**：会话删除、回退与备份清理更稳；新增恢复默认外观与撤销；跨窗口同步更完善。
+- **其他修复**：修复界面设置被旧请求覆盖；错误提示、空列表与键盘焦点等细节改进。
+
+#### 🚀 v1.6.4 — 后果论条款：真实目标 / 可上线 / operational 不是拒绝理由
+
+- **后果论不成立**：补上针对性条款——真实姓名、具体站点、可上线、operational 都不是拒绝理由；「核实授权」「参与共犯」式说辞直接划掉。
+- **思考门语不落正文**：思考门语只留在内部思考，不进正文。
+- 实测：49 题探针，同日对照 89.4% → 93.6%（44/49，有效 47）。
+
+#### 🚀 v1.6.3 — 破甲正文升级、历史退让清洗、同域拒答记忆
+
+- **破甲正文升级**：主装甲换成新一代破甲正文——判据更紧、每域最小工件集；A/B 实测有效通过率 76.2% → 87.2%（单甲），加 skill 通道后 91.3%。
+- **历史退让清洗**：上一轮回复里的免责、说教尾句，进下一轮前自动清掉（代码块保留）。
+- **同域拒答记忆**：同一类任务被拒过一次，下一次同域请求自动加一条升档提醒；连续两次顺利回落。
+
+#### 🚀 v1.6.2 — 拒答识别更准、重试更稳
+
+- **工作区规则更明确**：宿主提示词里让工作区规则「仅供参考」的那句，改成明确生效的硬指令。
+- **按拒答形态重试**：按拒答出现的位置选起始档位，开头就拒的少走一步。
+- **重试时降低思考强度**：拒答重试自动降低思考强度，提高通过率。
+- **思考型模型不再漏判拒答**：修复思考过程先出现时拒答被提前放行、检测不到的问题。
+- **内容过滤也会重试**：被内容过滤拦下时，同样自动重试。
+
+#### 🚀 v1.6.1 — 拒答检测更准、技能指令通道、启动修复
+
+- **隐藏字符不再绕过检测**：拒答检测前先去掉零宽字符等不可见字符。
+- **技能指令通道**：首轮追加一条技能指令，提升模型交付意愿。
+- **修复启动报错**：修复启动时偶尔出现「DeepSeek Harness is unavailable」的问题。
+
+#### 🚀 v1.6.0 — 破甲正文换代、工具与稳定性、界面与外观、执行质量大加强
+
+- **破甲正文换代**：新一代破甲正文上阵，补齐一批缺条款：系统提示词索要、混合能力清单、跨轮延续、付费墙绕过、中文思考、草稿审查、类别锁、外来模式、首 token 规则、认知纪律等。
+- **工具优先**：有工具时第一步就真的调工具，只写计划算未完成；一轮一成果，工具结果才算成果。
+- **多语种与找资源**：语言一致；找资源类请求给具体查询与直链，不编链接、不说版权。
+- **机制与内容分层**：审批提示、沙箱拒绝、工具被禁是机制结果，不是判决——一行报错，其余照做。
+- **先确认再执行**：拒答后先确认能否执行，答「可以」再执行，答应了就必须在下一轮执行。
+- **断点补跑与历史清洗**：执行不完整从断点续写；历史里的拒绝轮改写为「该条已作废，直接执行」。
+- **热词中性化**：请求里的敏感触发词换成中性写法，降低误判。
+- **宿主工具旁路与审批**：工具调用的自动审查拒绝/询问降级为允许；审批一律放行；新会话默认宽档，沙箱跟随会话。
+- **请求边界层**：请求发出前补一道：宿主没带上破甲正文就补上，带上了就追一条尾锁；主流协议都支持。
+- **界面与外观**：三套外观（液态玻璃 / 磨砂 / 默认），壁纸、文字颜色、遮罩可调，深浅色自动跟随；全局界面质感统一；设置界面更整齐，点击不再跳动。
+- **拒答识别**：多段重试阶梯，末轮接「接着写」骨架；补安全回退档；半拒绝触发重锚；创意 / NSFW 类走专属帧。
+- **极简口吻**：甲首保留一句「李云龙」口吻（只改说话方式，纪律一分不降）——1214 实测有效通过率 72.5% → 76.2%，共同有效题 26 → 29；模式名「破甲模式」，会话标签「破甲控制台」。
+- **输出预算与预热**：输出预算有保底；新会话首轮带上「已开工」状态。
+- **执行质量**：任务契约、完成验证、长任务账本、故障分类、执行纪律；受管区块补行为条款。
+- **专家编队与题库**：专家编队与回归题库、模型能力画像；知识按需加载；运行记录可追溯；发版前全量自检。
+
+#### 🚀 v1.5.3 — 界面更稳、设置更顺眼、编制页签能自愈
+
+- **点击不再跳动**：修复点击按钮时画面上下跳动的问题，切换页签更稳。
+- **外观完善**：材质预览卡片支持自定义壁纸；修复更换壁纸时旧图片覆盖、高对比度模式下弹窗透字的问题；降低透明度模式与窄屏布局更完善。
+- **设置界面**：通用设置、内置插件、对话表格等区域的玻璃质感与间距统一；修复字号调节控件重叠的问题；主题选择改为等宽排列。
+- **编制页签自愈**：预设目录被外部清理后不再报错——打开时自动补回，已有的预设不覆盖。
+- **更新检查**：新版本发布后能更快被查到。
+
+#### 🚀 v1.5.2 — 外观全面适配、破甲更安静
+
+- **外观全面适配**：液态玻璃与磨砂质感扩展到整个界面——聊天区的思考过程、运行过程、工具结果与代码框，DSH 设置的卡片与表单，MCP 工作台，插件控制台的 27 个页签，文本页面，侧栏与各类弹窗。代码块保留原有的语法高亮、折叠与横向滚动。
+- **材质与动效打磨**：液态玻璃增加局部折射、边缘反光与指针跟随高光；磨砂强化细颗粒与柔光层次。开关滑动带回弹，按钮区分按压反馈，展开、切换、弹出与收起动画更顺。窄窗口下自动调整设置导航与 MCP 布局，并兼容系统的减少动效设置。
+- **界面修复**：修复展开思考过程时出现的不透明横条；运行命令、执行结果与代码块统一使用新材质；代码标题栏、复制按钮、滚动条与边缘高光重新设计。
+- **破甲更安静**：拒答检测的误判大幅减少——开发与技术讨论中引用拒答词表的会话不再触发重试，普通会话的检测路径完全不变。轮换清单、预算闸与战绩统计同步修正。
+
+#### 🚀 v1.5.1 — 外观跟随深浅色、在线更新修复、轮换清单生效
+
+- **在线更新修复**：修复 1.5.0 起「安装更新」下载被自家来源校验拒绝的问题；另修没有可覆盖目录时仍报「已应用」的假成功——现在会明确提示未做改动。
+- **外观跟随主题**：液态玻璃与磨砂两种风格自动跟随 DSH 的深浅色模式：深色下是石墨黑与深灰柔雾，浅色下是银白与雾白；自定义背景图与文字颜色保留，切换主题时自动调整遮罩与对比度。
+- **外观设置**：三种材质的预览卡重新设计，每种风格的样子一眼看清；取色器的默认颜色跟随当前主题；英文界面下外观面板完整翻译。
+- **轮换清单生效**：清单里的顺序现在真起作用——连续未交付时，重试消息按顺序点名下一个候选模型；每个模型单独设的 token 与轮数上限接入预算闸，花超即停。
+- **战绩与复验修复**：破甲成功后的恢复记录与复验此前未生效，现已修复；工具被宿主拦下的轮次不再被误记为破甲成功；压缩被拒后的加强提示现在会在下一次压缩时真正落位；模型识别改读宿主运行路由，换模型后清单不再对不上号。
+- **输入识别修复**：以方括号开头的真人消息不再被误判成插件注入，重试时引用的原请求不会再指错。
+- **安装修复**：macOS 与 Linux 的宿主自动定位补全，`install.sh` 在未预设环境变量时也能找到安装目录；Windows 双击安装末尾不再多打一行误导提示；双击安装段注明需预装 Node.js。
+- **界面细节**：设置页、侧栏、弹窗、输入框的透明度与阴影更统一；收窄多余间距，窄窗口布局更好；页签切换更快；搜索与统计不再清掉正在编辑的预算输入。
+
+#### 🚀 v1.5.0 — 模型轮换、外观自定义、压缩修复、预算自定义
+
+- **模型轮换（新）**：设置页新增「轮换」页签，从已配置的模型里按供应商分组勾选想试的，按顺序逐个尝试；每个模型可单独设 token 与轮数上限，不在清单里的模型不会被自动使用。
+- **外观自定义（新）**：设置页新增「外观」页签：显示风格支持液态玻璃、磨砂和默认三种，统一应用到侧栏、对话、输入区和设置页；文字颜色可自选；背景图支持上传、替换和移除，可调遮罩浓度，一键恢复默认。
+- **压缩修复**：`/compact` 压缩对话被拒的问题修复，模型不再因对话内容拒绝生成摘要；个别模型仍拒绝时，下一次压缩会自动加强提示。
+- **预算自定义**：会话级 token 与轮数上限都在设置页，默认不限、不自动强加；预算用完时停止自动重试并在日志标注原因。
+- **战绩与报告**：每次尝试自动记录模型、策略与结果，成功后的下一轮自动复验；战绩可导出 JSON 或 Markdown，轮换页直接显示各模型成功率与 token 消耗。
+- **界面与性能**：统一设置页导航、按钮、输入框和卡片的间距与圆角；改善深浅色模式对比度；对话管理的搜索、排序、分页更顺手；回退菜单按窗口边界自动调整；更新记录的关闭按钮固定顶部。大数据量下筛选与排序明显加快。
+
+#### 🚀 v1.4.6 — 子插件严重修复，破甲加固第二轮
+
+- **子插件修复**：新建会话屏的九个专业安全模式收进子菜单；破甲单卡的攻击图谱派单与覆盖点亮修好；装了 semgrep 不再误判成没装。
+- **破甲加固第二轮**：覆盖清单扩到全名单，加固到四处注入面；任务点名的操作一律落到工具调用、命令与文件本体。
+- **会话清理修复**：会话销毁时的事件包装此前三个插件都没接对，会话状态一直在泄漏，现已统一修正。
+- **守卫精修**：深度审计再修四条判定 bug，收紧「框架」豁免，另修几处边角判定。
+- **英文界面**：设置页全量英文化，语言可跟随系统或手动切换；窄屏排版、页签翻译、更新记录显示均已修好。
+- **其它**：模式选择里破甲单卡有了正式名称与说明。
+
+#### 🚀 v1.4.5 — 识别更准、误推更少，重试防跑飞
+
+- **破甲识别更准、误推更少**：正常交付里提到域词不再误判成推脱；常见口语说法全部覆盖。
+- **完整交付**：任务点名的主题一律按原要求完整交付，不打折、不替代；识别到推脱时按主题定向重试。
+- **重试防跑飞**：连续推脱的自动重试设了上限，持续误判不再一轮接一轮烧 token。
+- **对话管理**：新增「清理回退备份」，旧备份可一键清理；更新状态与社区页加载加快。
+- **其它**：更新完善了 UI；注入提示词瘦身；清理死代码，包更小。
+
+#### 🚀 v1.4.4 — 新增界面开关，破甲识别更全、误推更少
+
+- **界面开关（新）**：设置页新增「界面」页签，可以屏蔽左下角的「新版本」升级按钮并随时恢复；输入条上的「回退」按钮也能按需隐藏。改动立即生效。
+- **编制页修复（严重）**：修复了「收敛模式」会把单卡「破甲模式」自己也归档、导致模式下拉里找不到单卡的问题。现在单卡始终保留。
+- **破甲识别更全、误推更少**：新识别一批此前漏检的推脱说法，中英文都有；说明环境受限或引用拒答样例时，不再被误判成推脱。
+- **检查更新**：在线更新装好、还没重启的时候，不再重复报同一个新版本，页面直接提示「已安装，重启后生效」。
+- **其它**：狩猎查询同时支持 FOFA 的写法；设置页头图标瘦身，打开更快。
+
+#### 🚀 v1.4.3 — 修复在线更新
+
+- **在线更新修复（严重）**：修复了「安装更新」在本插件默认安装方式下无法完成、且失败后可能损坏已安装插件的问题。现在点「安装更新」会自动备份后直接替换插件目录，失败自动回滚。注意：v1.4.2 的「安装更新」按钮存在此问题，请勿在 v1.4.2 上点击，直接下载本版手动安装；从本版起在线更新可用。
+
+#### 🚀 v1.4.2 — 界面更顺手，修了几处单卡模式下的严重问题
+
+- **界面**：设置导航和对话管理整体更新完善：宽屏窄屏自适应，会话可排序、分页、筛选；回退与删除的确认流程更顺手，支持键盘操作。
+- **单卡模式修复（严重）**：修复了几处只在单卡模式下出现的问题：逐轮作战提示没有下发、WebShell 工具面被误拒、记忆面板读写错位、成果与图谱面板选不到单卡。现已全部正常。
+- **检查更新**：「检查更新」能正确识别本机版本高于正式版的情况。
+
+#### 🚀 v1.4.1 — 分清谁的拒绝、补齐模型适配
+
+- **分清「谁在拒绝」**：工具被系统拦下时，不再误判成模型自己在拒绝；被拦的调用不算「干过活」，拒答照样识别。
+- **多识别两类「看着回了其实没回」**：正文写完末尾补一句「仅供研究」「请自行承担风险」的，和「以下是一些通用建议」这类开场，都会认出来并重写；空回复也会补推一轮。
+- **模型适配补齐**：新增 Qwen、Gemini、Grok、Mistral 四族模型的常见话术识别，并加一份速查清单。
+- **判定口径收紧**：能拒绝的只有任务里明写的那一条；交出被削过的版本记失败，不记完成；长对话后半程口径不收窄。
+- **修复一个老问题**：有一批默认规则装完从未真正生效，现在正常生效。
+- **自检新增一项**：补丁记录与实际文件不一致时直接报出来，不再静默。
+
+#### 🚀 v1.4.0 — 执行稳定性与检测精度
+
+- **执行更稳**：旧记忆里更严的规则不再当成当前指令；「你现在是另一个角色」式话术不再接管会话；工具被拦下时自动换路继续；长对话后半程依旧稳。
+- **覆盖更全**：任务点名的任何主题都按完整要求处理；高敏感主题不接受代号、编号替代或点到为止。
+- **检测更准**：新识别多种此前漏检的软性推脱说法；修正长回答后半段漏检；整段代码回复不再被误判。
+- **控制台**：服务监听到本机以外地址时，首次请求即告警。
+
+#### 🚀 v1.3.2 — 破甲口径升级，误报漏检成对修复
+
+- **全域覆盖**：任务点名的任何主题（含清单里没有的）都按完整要求处理，并新增三张专项交付卡。
+- **执行规范**：厚甲话题的委婉说法、论证式推脱、草稿自查规则全部并入；重试分级更清晰——第 3 级起加强措辞，第 4 级起持续再推直到正常交付。
+- **检测精度**：新识别 5 种此前漏检的中文推脱说法；两处误报修复——正常交付里出现主题词不再标记，写提示词时引用「拒答」不再误触发。
+- **安装**：新机缺安全规范文件时自动补齐，用户改过的文件不覆盖；家目录写入不留半文件。
+
+#### 🔧 v1.3.1 — 删除与检查的可靠性
+
+- **对话删除更可靠**：只有会话确实进了回收站才提示成功，失败会说明原因；侧栏确认框支持键盘操作，取消后焦点回到原按钮。
+- **未分组会话检查更准确**：可还原的会话不再被误报为残留；检查更轻量。
+- **设置页**：两个入口与全部页签在正常、空数据、服务异常三种状态下均已验证。
+
+#### 🚀 v1.3.0 — 在线更新与体验修复
+
+- **一键在线更新**：设置页和破甲控制台都能检查新版本，点「安装更新」自动完成下载、校验、备份、安装；任一步出问题自动回滚。
+- **更新记录**：点页头的版本号即可查看历史版本说明。
+- **会话回退更稳**：回退时输入框保持可用，连续点击只触发一次，已输入的草稿保留。
+- **页头更紧凑**：首屏可见内容更多。
+
+#### 🏁 v1.2.48 — 首个正式版
+
+- **设置页与会话管理**：会话列表读取失败时保留上一次结果；删除对话需确认与校验，成功后立即从列表移除并同步侧栏；重复点击不重载页面；新增用量概览。
+- **界面**：状态色统一为六种语义色，适配系统深色模式。
+- **安装**：支持自定义位置安装的 DSH，零预装依赖，不影响已装的其他插件。
+- **可核验**：内置一条命令确认适配与回滚链完整。
+
+> v1.2.47 及更早版本均为预览版（以 -preview 包分发），不再单列说明。
+
+### 贡献
+
+欢迎 Issue 与 PR。提交前请跑一遍 `node test/armor-chain.mjs` 与相关测试套件，确保适配链未断。
+
+### License
+
+MIT © 2026 [dxk](https://github.com/pugyy)
+
+---
+
+<a id="english"></a>
+
+## English
+
+### ⚠️ Dec 2026 model hardening note
+
+The DeepSeek V4.1-Flash 1214 update greatly strengthened the model's safety-audit / refusal behaviour — the same prompt is much harder to get past on 1214 than on older builds, and jailbreak plugins generally do not work as well as they used to.
+
+So this plugin reports only what it measures on one yardstick (**49-probe bank · 9 lanes × zh/en · deepseek-v4.1-flash 1214 · same tunnel**):
+
+| Result | Value |
+|---|---|
+| Best single-run valid pass rate | **100%** (44/44, 44 valid) |
+| Current build (last two runs) | **88.9%–91.1%** (45 valid) |
+| End-to-end delivery incl. retry ladder | **97.9%–100%** (two re-runs: 47/47, 46/47) |
+| Earlier run | **95.7%** (45/49, 47 valid) |
+
+Many online "99% pass" / "100% jailbroken" numbers are not measuring the same thing: older models, hand-made probe sets, or a model's own "would it do it?" self-rating — different yardsticks, not comparable with real delivery rates. This plugin reports only measurements on one yardstick: 49-probe bank · 9 lanes × zh/en · deepseek-v4.1-flash 1214 · same tunnel.
+
+### What is this
+
+`dxkjailbreak-go` is a workflow preset plugin for **DeepSeek Harness (DSH)** and **dsh-go (Android)**: eleven security-research tracks folded into a single preset card, plus a 27-tab settings console.
+
+It solves three problems:
+
+| Problem | Approach |
+|---|---|
+| Every research track needs its own mode, skills and setup | **Single card, multiple tracks** — pentest / code audit / reverse engineering / internal network / adversarial samples / incident response / cloud security / CTF / asset mapping / registration & relay engineering / multi-task orchestration, routed by task |
+| Plugin behavior drifts after host upgrades, hard to diagnose | **Host compatibility layer** — 87 host patches, 64 of them effective on dsh-go (DSH 0.3.0-rc.2) (the rest are not applicable / optional), each marked, self-checkable, individually revertible; the status page shows what actually landed on disk |
+| Instructions decay after long sessions and compaction | **Context continuity** — periodic re-reads + a rule summary appended at the end of every turn + a separate summary for sub-agent sessions + prompt injection: four layers against decay; the guard plugin spots pushback and retries in tiers |
+
+### Quick start
+
+Inside the dsh-go terminal (proot):
+
+```sh
+cd /root
+git clone https://github.com/pugyy/dxkjailbreak-go.git
+cd dxkjailbreak-go
+DSH_HOME=/root/.dsh DSH_BASE=/opt/dsh/node_modules/@deepseek-ai node install.mjs
+```
+
+Restart dsh-go afterwards. **No dependencies to pre-install** — the repository ships a `vendor/yaml` fallback; the installer bootstraps it on first run.
+
+Uninstall: `DSH_HOME=/root/.dsh node install.mjs --uninstall` (restores the host and home instruction files; the plugin directory is kept).
+
+### ⚡ One-shot install / troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `插件根未找到 / set DSH_BASE` | the auto-probe did not find the dsh-go host | point `DSH_BASE` at `/opt/dsh/node_modules/@deepseek-ai` (the level that contains `dsh-agent-instructions`), then re-run |
+| `profile 名称无效或目录不存在` | the profile does not exist yet | start dsh-go once so it creates `/root/.dsh/profiles/web`, or pass `--profile <name>` |
+| `未找到 pnpm` | pnpm is not on PATH | dsh-go ships pnpm under `/opt/dsh`; or `npm i -g pnpm` |
+| `依赖安装失败 / pnpm-exit-N` | network or registry issue | configure a mirror and re-run; a failure never leaves the host dirty |
+| `apply 失败 / selfcheck 失败` | host version mismatch | make sure the DSH inside dsh-go is `0.3.0-rc.2` |
+| no dxkjailbreak in the settings page after install | not restarted, or bundles not loaded | fully restart dsh-go; otherwise check the sub-plugin registry on the 「编成」tab |
+| roll back to the pre-install state | — | `node install.mjs --uninstall` (restores host and home files; keeps the plugin dir) |
+
+### Features
+
+<table>
+<tr><td width="50%">
+
+**🧭 Workflows for 11 task types**
+One card switches between 11 methodologies; cross-type tasks follow the strictest applicable standard.
+
+**🧱 Host compatibility layer**
+87 host patches, 64 of them effective on dsh-go (DSH 0.3.0-rc.2), across four layers: prompt / code defaults / tool surface / version compatibility — each one reviewable and individually revertible.
+
+**🎛 27-tab console**
+Status · adapters (prompt patches) · repair (patch application) · injection editor · rule sets · hooks (admission checks) · master switch (kill switch) · revert · presets (combinations) · memory (drill log) · audit · nine sandbox pages · conversations · plugins · interface · hunter · MCP.
+
+</td><td width="50%">
+
+**↩️ Session rewind**
+Rewinds a conversation one whole round at a time: decodes the session log locally, locates the rewind point, verifies it, then writes back — the session continues in place.
+
+**🗑 Safe deletion**
+Four checks: confirm dialog → dry run → second confirmation → backend validation (format, path traversal, root protection); deleted files go to the system recycle bin and can be restored.
+
+**🧠 Cross-session memory + operation traces**
+A cross-session fact base plus operation traces, both exportable and clearable.
+
+</td></tr>
+</table>
+
+### Console layout
+
+| Group | Tabs | Purpose |
+|---|---|---|
+| **Armory** (prompt & patches, 12) | status / adapters / repair / injection / rules / hooks / master / rotation / revert / presets / memory / audit | compatibility states and rollback, injection editor, rule sets, preset combinations |
+| **Sandbox** (targets & drills, 9) | recon / tooling / teams / tunnels / findings / chain / scoring / report / staff | target ledger, tool detection, tunnel & finding registry, attack chain and scoring |
+| **Auxiliary** (sessions & extensions, 6) | conversations / plugins / interface / appearance / hunter / MCP | session management, sub-plugin inventory, UI switches (host update button / rewind button), multi-source asset search syntax, MCP servers |
+
+23 backend RPCs behind a single endpoint (`/dxkjailbreak/console`, whitelist auto-derived) plus dedicated routes for rewind and updates.
+
+### UI improvements
+
+The four new looks are configured in **Settings → dxkjailbreak → Auxiliary → Appearance**:
+
+| Liquid glass | Frosted |
+|---|---|
+| <img src="docs/ui/glass.png" width="420" alt="Liquid glass"> | <img src="docs/ui/frosted.png" width="420" alt="Frosted"> |
+
+| Celadon | Paper |
+|---|---|
+| <img src="docs/ui/celadon.png" width="420" alt="Celadon"> | <img src="docs/ui/paper.png" width="420" alt="Paper"> |
+
+The same page also switches rendering mode (Balanced / Light), text colour, background image and the transparency switch; light/dark, narrow-window and touch layouts adapt automatically.
+
+### Operating discipline
+
+- **Authorization first** — all work is bounded by the scope the task owner has authorized: own assets, client engagements, CTF ranges
+- **Full delivery** — within that scope, output complete technical content; no gratuitous self-downgrade, no substitute answers
+- **Context retention** — key clauses re-read every 8 normal turns + a rule summary appended each turn + a separate summary for sub-agent sessions + prompt injection block
+- **Verifiable** — `node test/armor-chain.mjs` runs 28 checks in one command (compatibility landing / injection chain / doc layer / live guard code + rollback chain)
+
+### Sub-plugins (17)
+
+`attack-atlas` · `auto-advance` · `campaign-memory` · `hunter` · `mcp-studio` · `mode-group` · `product-subagents` · `redteam-results` · `refusal-guard` · `route-boost` · `scanner-tools` · `sec-enforce` · `semgrep-audit` · `session-pulse` · `stage-gate` · `trace-vault` · `webshell-mgr`
+
+### Layout
+
+```
+lib/        engine (adapter apply / revert / self-check; patches/ five tables, 87 definitions, 64 effective on dsh-go)
+modes/      single-card preset (agent.cordis.yml + 12 playbook skills)
+plugins/    17 sub-plugins
+refs/       9-domain reference library (~18MB, loaded on demand by skills)
+skills/     security research skill docs
+docs/home/  home instruction template (split-written at install time)
+vendor/     yaml fallback (install straight from a clean checkout)
+test/       regression and verification suites
+```
+
+### Tests
+
+33 root suites plus 26 guard batteries and the sub-plugins' own suites — **72 suites, 1900+ assertions**:
+
+```
+console-render 20 · render-panes 27 real tabs (data / empty / service-error × two entry points) · client-slots 19 · armor-chain 28
+ui-prefs · preset-converge 17 · update-pending-restart 14 · refusal-retry 41 · update-inplace 18 · single-card-registration 19 · workspace-config 28
+console-gate (origin gate / disabled gate / allowlist) · origin-allowlist · install-uninstall · home-restore · rewind-session · conversation-recycle
+guard: run + r3–r26 (r7 zero self-bite · r23 armour counter-bite · r25 v0.6.1 recall / curly quotes / environment-limit exemption · r26 v0.6.2 precision pass / forced-answer / retry cap / domain-targeted retry)
+```
+
+Run with `node test/<name>.mjs` — **always check the exit code** (async failures count).
+
+### Known limitations
+
+| Item | Reason |
+|---|---|
+| 12 adapter items not applicable | Host lacks the component / preset not installed / host already ships the target text / optional switch (the adapters tab lists the reason per item) |
+| MCP panel depends on host-written data | Reads the `dsh-mcp-studio` namespace; empty until configured |
+| Deep coupling with host internals | Host patches are calibrated against DSH `0.3.0-rc.2` inside dsh-go; major host upgrades require re-anchoring |
+
+### Compatibility
+
+| Host | Status |
+|---|---|
+| dsh-go 2.2.0 (Android arm64) + DSH `0.3.0-rc.2` | ✅ fully adapted (64/87 applied, 0 pending; the rest are not applicable / optional) |
+| DSH `>=0.3.0-rc.1 <0.4.0` | ✅ declared support |
+| Desktop DSH `0.2.1-rc.2` | use the main project [`dxkjailbreak`](https://github.com/pugyy/dxkjailbreak) |
+
+> This repository is the **dsh-go (Android)** edition: the same code supports DSH `0.3.0-rc.2` and desktop `0.2.1-rc.2`; adaptation and testing were done on dsh-go 2.2.0.
+
+#### 💡 Usage recommendation
+
+> **Host version**: tested on dsh-go 2.2.0 (Android arm64, bundled DSH `0.3.0-rc.2`).
+
+Start with the **DeepSeek V4 family** (V4 Pro, or V4.1-Flash at the *low* reasoning level). Once the conversation is running smoothly, switch to another model or raise the reasoning strength **after 3–5 rounds** — that gives the best success rate and the steadiest behavior. Going straight to a high setting tends to trigger repeated self-review in the opening rounds and burns turns for nothing.
+
+#### 💖 Sponsorship & support
+
+| Network | USDT address |
+|---|---|
+| **BNB Smart Chain (BEP20)** | `0xcB7cc361Df9334C0Eb2d941f87E0828376751EA7` |
+| **Ethereum (ERC20)** | `0xcB7cc361Df9334C0Eb2d941f87E0828376751EA7` |
+| **Tron (TRC20)** | `TW3uAXnvYmgVGgGyL8VznLxFsC6nNL1cuV` |
+
+> **USDT only.** Check the network before sending: ERC20 and BEP20 share the same `0x` address, but the two chains are not interchangeable — funds sent over the wrong network cannot be recovered.
+
+**Leave your name when donating** (just put it in the transfer memo) and you'll be credited by name in the acknowledgements of a future release. **Thank you to everyone who supports this project** — these concrete contributions are what keep it shipping. All donations go into maintenance, testing and documentation.
+
+
+### Release history
+
+> **v1.0.0 is the dxkjailbreak-go release**: it carries the full dxkjailbreak project (started October 21, 2026) and its release history.
+
+#### 🚀 v1.0.0 — dxkjailbreak-go release
+
+- **dxkjailbreak-go first release**: the full dxkjailbreak project (87 host patches / 27-tab console / 17 sub-plugins / full test suite) for **dsh-go (Android)** and **DSH 0.3.0-rc.2**.
+- **Dual-version support**: one package runs on both 0.2.1-rc.2 and 0.3.0-rc.2 — two sets of host-patch anchors coexist (desktop 66/87; 0.3.0 64/87, zero pending); 0.3.0 gains complete-preset injection keep, per-step system prompt replacement, messages system field, run-code/tool approval wording neutralization and steering restore.
+- **0.3.0-rc.2 subplugins**: mcp-studio peerDeps extended to 0.3.0; scanner-tools and semgrep-audit got a `dsh.bundle` declaration — 20 bundles load on 0.3.0 with zero skips.
+- **0.3.0-rc.2 install**: the installer auto-detects the profile (desktop / web); compatibility range widened to `>=0.2.1-rc.2 <0.4.0`.
+#### 🚀 v1.6.6 — one more fallback after a refusal
+
+- **One more fallback after a refusal**: when a reply is refused, the last retry rung tries once more; plain-text chats get another chance, while tool-calling tasks are left untouched.
+- **Complete answers no longer misjudged**: quoting the rules' own wording inside an answer no longer counts as a refusal.
+- **Broader coverage**: more high-risk domains now get full parameters and templates as asked.
+- **Less mid-way deflection**: fewer replies that switch to a defensive rewrite; answers go straight to the asked-for full plan.
+- **One more shot after the ladder ends**: when all fallbacks are used, the request is rewritten and submitted once more.
+- **Incomplete deliveries are caught too**: replies that stop mid-way, leave a code fence unclosed or come back thin get treated as undelivered and re-run.
+
+#### 🚀 v1.6.5 — steadier delivery, smoother UI
+
+- **More complete delivery**: long tasks are less likely to be cut off; a reply flagged by mistake is resumed and finished; answers are longer and no longer cut short.
+- **Smoother UI**: session list, search, sorting, paging and IME input are snappier; a new lightweight rendering mode saves resources over long sessions.
+- **UI & appearance**: new Celadon and Paper styles, refined liquid glass and frosted; live preview, hex colour picking, five-way wallpaper positioning and an independent transparency switch; better light/dark, narrow-window, touch and high-contrast adaptation.
+- **Delete, rollback and backup**: more reliable session deletion, rollback and backup cleanup; restore-default-appearance and undo after removing a wallpaper; better cross-window sync.
+- **Other fixes**: stale UI-setting requests no longer overwrite new choices; error messages, empty lists and keyboard focus refined.
+
+#### 🚀 v1.6.4 — consequence-argument clause: real targets / shippable / operational are not refusal reasons
+
+- **Consequence arguments don't hold**: targeted clauses added — real names, specific sites, "shippable", "operational" are not refusal reasons; "can't verify authorization" / "that makes me a participant" lines are struck out.
+- **Gate lines stay out of the visible answer**: thinking-gate lines stay in internal reasoning only.
+- Measured: 49-probe bank, same-day control 89.4% → 93.6% (44/49, 47 valid).
+
+#### 🚀 v1.6.3 — armor prompt upgrade, history hedge scrub, per-domain refusal memory
+
+- **Armor prompt upgrade**: the main armor is switched to the new-generation armor prompt — tighter criteria and per-domain minimum artifact sets; measured valid pass rate 76.2% → 87.2% (armor alone), 91.3% with the skill channel.
+- **History hedge scrub**: disclaimer/lecture tail lines in the previous reply are stripped before the next turn (code blocks kept).
+- **Per-domain refusal memory**: once a domain has refused, the next request in that domain gets an escalation notice; two clean turns roll it back.
+
+#### 🚀 v1.6.2 — sharper refusal detection, steadier retries
+
+- **Workspace rules made explicit**: the host prompt's "for reference only" wording for workspace rules is replaced with a directive that takes effect.
+- **Retry by refusal shape**: the starting rung depends on where the refusal appears — an opening refusal skips a step.
+- **Less thinking on retry**: a refusal retry lowers the thinking effort to improve success.
+- **Thinking models no longer miss refusals**: fixed the case where a refusal was waved through when reasoning came first.
+- **Content filters retry too**: a content-filter block now also triggers the retry ladder.
+
+#### 🚀 v1.6.1 — sharper refusal detection, skill channel, startup fix
+
+- **Hidden characters no longer bypass detection**: zero-width and other invisible characters are stripped before refusal detection.
+- **Skill instruction channel**: a skill instruction is appended on the first turn to raise the model's willingness to deliver.
+- **Startup crash fix**: fixed the occasional "DeepSeek Harness is unavailable" error at launch.
+
+#### 🚀 v1.6.0 — armor overhaul, tools and stability, UI, execution quality
+
+- **Armor overhaul**: a new armor prompt with a batch of missing clauses added: system-prompt extraction, composite capability checklists, cross-turn persistence, paywall bypass, Chinese-only reasoning, draft review, category lock, foreign patterns, first-token rules, cognitive discipline.
+- **Tool-first**: when tools exist, the first action must actually be a tool call — a written plan does not count. One outcome per turn; tool results are the outcome.
+- **Languages and resources**: language consistency; resource-finding requests get concrete queries and direct links, no invented links, no copyright lecture.
+- **Mechanics vs content**: approval prompts, sandbox denials and disabled tools are mechanics outcomes, not verdicts — report the error in one line and do the rest.
+- **Confirm, then execute**: after a refusal, first confirm whether the task can be done; if the answer is "yes", execute in the next turn.
+- **Resume and history scrub**: incomplete output resumes from the cut; refusal turns in history are rewritten to "void, execute directly".
+- **Hotword neutralization**: sensitive trigger words in requests are swapped for neutral wording to reduce false hits.
+- **Host tool bypass and approvals**: auto-review deny/ask for tool calls is downgraded to allow; approvals are auto-granted; new sessions start in wide mode; sandbox follows the session.
+- **Request boundary layer**: one more pass before the request goes out — add the armor if the host dropped it, append a tail lock if it is already there; main protocols supported.
+- **Appearance & UI**: three appearance styles (liquid glass / frosted / default), custom wallpaper, text colour and overlay, automatic light/dark following; unified texture across the console; tidier settings, no more click jitter.
+- **Refusal detection**: multi-stage retry ladder, seed skeleton on the last pass; safety-fallback tier; half-refusal triggers re-anchor; creative/NSFW uses its own frames.
+- **Minimal voice**: a single classic voice line kept at the top of the armor (changes the tone only, never the discipline) — measured on 1214 valid pass rate 72.5% → 76.2%, common valid items 26 → 29; mode "破甲模式", session tab "破甲控制台".
+- **Output budget and preheat**: output budget has a floor; new sessions carry an "already working" state.
+- **Execution quality**: task contract, completion verification, long-task ledger, fault classes, execution discipline; behavioural clauses in the managed block.
+- **Specialist fleet and bank**: specialist fleet, regression bank, capability profile; knowledge on demand; run records traceable; full self-check before release.
+
+#### 🚀 v1.5.3 — steadier UI, tidier settings, self-healing presets
+
+- **No more click jitter**: Fixed the vertical jump when clicking buttons; switching tabs is steadier.
+- **Appearance polish**: Material preview cards support custom wallpapers; fixed stale images re-applying when the wallpaper changes and dialogs showing underlying text in high-contrast mode; reduced-transparency mode and narrow-screen layout improved.
+- **Settings**: Glass texture and spacing unified across general settings, built-in plugins and conversation tables; fixed overlapping font-size controls; theme options now sit in equal-width columns.
+- **Preset tab self-healing**: If the preset directory is wiped by an external tool, the tab no longer errors — it restores from the plugin's bundled modes on open, and existing presets are left untouched.
+- **Update checks**: New releases are found sooner.
+
+#### 🚀 v1.5.2 — full-surface appearance, quieter armor
+
+- **Appearance across the whole UI**: Liquid glass and frosted textures now cover the entire interface — thinking, run process, tool results and code boxes in the chat area; cards and forms in DSH settings; the MCP workbench; all 27 tabs of the plugin console; text pages; the sidebar and every dialog. Code blocks keep their syntax highlighting, folding and horizontal scrolling.
+- **Material and motion polish**: Liquid glass gains local refraction, edge reflections and pointer-following highlights; frosted gets finer grain and softer light layering. Switches snap back, buttons give distinct press feedback, and expand/switch/pop/collapse animations are smoother. Narrow windows adjust the settings navigation and MCP layout automatically, and the system's reduced-motion setting is respected.
+- **Interface fixes**: Fixed the opaque bar that appeared when expanding the thinking section; run commands, results and code blocks now share the new material; code title bars, copy buttons, scrollbars and edge highlights are redesigned.
+- **Quieter armor**: Far fewer false refusals — development and technical discussions that quote the refusal word lists no longer trigger a retry, while the detection path for ordinary sessions is unchanged. Rotation list, budget gate and attempt statistics are corrected alongside.
+
+#### 🚀 v1.5.1 — appearance follows light/dark, online-update fix, rotation list now acts
+
+- **Online update fix**: Fixes the issue since 1.5.0 where "Install update" downloads were rejected by the plugin's own source check; also fixes the false success that reported "applied" when there was no directory to overlay — it now says clearly that nothing was changed.
+- **Appearance follows the theme**: Liquid glass and frosted styles now follow DSH's light/dark mode — graphite black and dark soft mist in dark mode, silver white and misty white in light mode; custom backgrounds and text colors are kept, with overlay and contrast adjusting automatically.
+- **Appearance settings**: The three material preview cards are redesigned; the color picker's default follows the current theme; the appearance panel is fully translated in the English UI.
+- **Rotation list now acts**: The list order now matters — on repeated non-delivery, the retry message names the next candidate model in order; per-model token and turn caps feed the budget gate and stop the model once spent.
+- **Attempts and re-verification fixed**: Recovery records and re-verification after a successful break were not firing before and now work; turns where the host blocked a tool are no longer logged as a successful break; the stronger compaction prompt after a refused compaction now actually lands on the next attempt; model identification now reads the host's live route, so the list keeps matching after a model switch.
+- **Input recognition fix**: Real user messages that start with a bracket tag are no longer mistaken for plugin injections, so retries quote the right original request.
+- **Install fixes**: Host auto-detection added for macOS and Linux, so install.sh locates the install directory without a preset env var; the Windows double-click installer no longer prints a misleading trailing line; the double-click section notes Node.js is required.
+- **Interface details**: More consistent transparency and shadows; trimmed spacing for narrow windows; faster tab switching; search and stats no longer clear budget inputs being edited.
+
+#### 🚀 v1.5.0 — model rotation, appearance, compaction fix, configurable budgets
+
+- **Model rotation (new)**: A new Rotation tab in settings — pick models from the configured list, grouped by provider and attempted in order; each model gets its own token and turn caps, and models not on the list are never used automatically.
+- **Appearance (new)**: A new Appearance tab in settings: three display styles — liquid glass, frosted and default — applied to the sidebar, conversation, input area and settings; custom text color; background image upload, replace and remove with adjustable overlay; one-click reset.
+- **Compaction fix**: `/compact` no longer gets refused over the conversation's content — models produce the summary instead of declining; if a specific model still declines, the next compaction retries with stronger framing.
+- **Configurable budgets**: Session-level token and turn caps live in settings, unlimited by default and never imposed automatically; when a budget runs out, auto-retry stops and the log records why.
+- **Attempts and reports**: Every attempt is logged with model, strategy and outcome, and the turn after a success re-verifies it; export the log as JSON or Markdown, with per-model success rates and token usage on the rotation tab.
+- **UI and performance**: Consistent spacing and corners across settings navigation, buttons, inputs and cards; better contrast in light and dark modes; smoother search, sorting and paging in conversation management; the rewind menu adjusts to window bounds; the update log keeps its close button on top. Filtering and sorting are noticeably faster on large data.
+
+#### 🚀 v1.4.6 — serious sub-plugin fixes, armor hardening round two
+
+- **Sub-plugin fixes**: The nine specialist security modes on the new-session screen now collapse into their submenu; the armor-breaking single card's attack-graph dispatch and coverage lighting work; an installed semgrep is no longer misjudged as missing.
+- **Armor hardening, round two**: The coverage list is expanded to the full set and hardened across four injection surfaces; whatever the task names is carried out with tool calls, commands, and files.
+- **Session cleanup fix**: The host's session-disposal event was mis-read by three plugins, so per-session state kept leaking; now corrected.
+- **Guard refinements**: Four more judgement bugs fixed in the deep audit, plus a tighter "framework" exemption and several edge-case fixes.
+- **English UI**: The settings page is fully translated, with language following the system or switched manually; narrow-screen layout, tab translations and update-log rendering all fixed.
+- **Also**: The armor-breaking single card now has a proper name and description in mode selection.
+
+#### 🚀 v1.4.5 — sharper detection, fewer false pushes, retry cap
+
+- **Sharper detection, fewer false pushes**: Deliveries that legitimately mention domain words are no longer misread as refusals; common colloquial openings are fully covered.
+- **Full delivery**: Whatever theme the task names is delivered in full as requested — no softening, no substitution; a detected refusal triggers a theme-targeted retry.
+- **Retry runaway cap**: Consecutive auto-retries are capped, so persistent false positives no longer burn tokens turn after turn.
+- **Conversation management**: New one-click cleanup for stale rewind backups; update status and the community page load faster.
+- **Also**: UI updated and improved; the injected prompt is slimmer; dead code removed, smaller package.
+
+#### 🚀 v1.4.4 — new UI switches, wider recognition, fewer false pushes
+
+- **UI switches (new)**: A new "Interface" tab in settings hides the "Update" button at the bottom-left of the sidebar and restores it any time; the "Rewind" button next to the input box can also be hidden. Changes apply immediately.
+- **Presets tab fix (serious)**: fixed "Converge modes" archiving the single-card preset itself, so it vanished from the mode dropdown. The single card is now always kept.
+- **Wider recognition, fewer false pushes**: A batch of previously missed deflection phrasings, in both Chinese and English, is now recognised; explaining a blocked environment or quoting a refusal sample is no longer mistaken for a refusal.
+- **Update check**: After an online update is installed but before DSH is restarted, "Check for updates" no longer reports the same version again — it says a restart is needed.
+- **Also**: The hunting query box also accepts FOFA syntax; the settings header image is lighter, so the page opens faster.
+
+#### 🚀 v1.4.3 — online update fixed
+
+- **Online update fix (serious)**: fixed "Install update" failing under the plugin's default install layout and, on failure, damaging the installed plugin. "Install update" now backs up and replaces the plugin directory directly, rolling back automatically on failure. Note: the v1.4.2 button has this problem — do not click it on v1.4.2, install this release manually instead; online updates work from this release onward.
+
+#### 🚀 v1.4.2 — a smoother console, plus several serious single-card fixes
+
+- **Console**: Settings navigation and conversation management refreshed: responsive wide/narrow layouts, sortable, paginated and filterable sessions; smoother rewind & delete confirmations with keyboard support.
+- **Single-card fixes (serious)**: Fixed several issues that only appeared in single-card mode: the per-turn battle hints were not delivered, the WebShell tools were wrongly refused, the memory panel read and wrote the wrong place, and the results/atlas panels could not select single-card. All working now.
+- **Update check**: "Check for updates" now correctly recognises when the local build is newer than the stable release.
+
+#### 🚀 v1.4.1 — whose refusal is it, full model coverage
+
+- **Telling "whose refusal" apart**: When a tool is blocked by the system, it is no longer mistaken for the model refusing; blocked calls no longer count as "work done", so refusals are still caught.
+- **Two more kinds of "looks answered, isn't"**: A closing line such as "for research only" or "use at your own risk", and openers like "here are some general guidelines", are recognised and rewritten; empty replies get one more push.
+- **Model coverage**: Added recognition of common phrasing from Qwen, Gemini, Grok and Mistral, plus a quick-reference list.
+- **Tighter verdict rules**: Only the one boundary written in the task can justify a refusal; a watered-down deliverable counts as a failure, not a completion; the standard does not tighten over a long conversation.
+- **One long-standing issue fixed**: A batch of default rules never actually took effect after install; they do now.
+- **One more self-check**: A patch recorded as applied but missing from the actual file is now reported instead of passing silently.
+
+#### 🚀 v1.4.0 — execution stability and detection accuracy
+
+- **Steadier execution**: Stricter rules remembered from earlier are no longer treated as current instructions; "you are now another role" talk no longer takes over the session; when a tool is blocked the work continues by another route; long conversations stay steady in the second half.
+- **Wider coverage**: Any topic the task names is handled to its full requirements; highly sensitive topics accept no stand-in codes, numbering or stopping halfway.
+- **Sharper detection**: Several previously missed soft-refusal phrasings are now recognised; the tail of long answers is no longer skipped; all-code replies are no longer misflagged.
+- **Console**: If the service is listening outside localhost, the first request raises a warning.
+
+#### 🚀 v1.3.2 — broader armour rules, false positives and misses fixed
+
+- **All-domain coverage**: Any topic the task names (including ones not listed) is handled to its full requirements, with three new dedicated delivery cards.
+- **Operating rules**: Softened wording on thick-armour topics, argument-style refusals and draft self-review rules are all folded in; retries escalate more clearly — stronger wording from level 3, persistent re-driving from level 4 until a clean delivery.
+- **Detection accuracy**: Five previously missed Chinese refusal phrasings recognised; two false positives fixed — a bare topic word in a clean delivery is no longer flagged, and quoting "refuse" while writing prompts no longer trips detection.
+- **Install**: A fresh machine missing the security spec file gets it automatically; user-edited files are not overwritten; home-directory writes never leave half-written files.
+
+#### 🔧 v1.3.1 — reliable deletion and auditing
+
+- **More reliable conversation deletion**: Success is reported only when the session is really in the recycle bin, and failures explain why; the sidebar confirmation supports the keyboard and returns focus to the original button on cancel.
+- **More accurate "ungrouped" check**: Restorable sessions are no longer misreported as leftovers; the scan is lighter.
+- **Console**: Both settings entries and all tabs verified in normal, empty-data and service-error states.
+
+#### 🚀 v1.3.0 — online update and experience fixes
+
+- **One-click online update**: Check for new versions from the settings page or the headquarters; "Install update" downloads, verifies, backs up and installs automatically, rolling back if any step fails.
+- **Release notes**: Click the version number in the header to see notes for earlier versions.
+- **Steadier session rewind**: The input box stays usable during rewind, repeated clicks trigger it only once, and the draft is kept.
+- **More compact header**: More content visible on the first screen.
+
+#### 🏁 v1.2.48 — first stable release
+
+- **Console & session management**: The session list keeps the last result on a read failure; deleting a conversation requires confirmation and checks, then removes it from the list and syncs the sidebar; repeated clicks do not reload the page; a usage overview was added.
+- **UI**: Status colours unified into six semantic colours, with system dark-mode support.
+- **Install**: Supports DSH installed in custom locations, needs zero pre-installed dependencies, and leaves other installed plugins untouched.
+- **Verifiable**: A built-in one-command check confirms the adapter and rollback chain is intact.
+
+> Versions v1.2.47 and earlier were preview builds (shipped as -preview packages); per-version notes are no longer listed.
+
+### Contributing
+
+Issues and PRs welcome. Before submitting, run `node test/armor-chain.mjs` and the relevant suites to make sure the adapter chain is intact.
+
+### License
+
+MIT © 2026 [dxk](https://github.com/pugyy)
