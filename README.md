@@ -8,7 +8,7 @@
 [![License](https://img.shields.io/github/license/pugyy/dxkjailbreak-go?color=blue&style=flat-square)](LICENSE)
 [![Version](https://img.shields.io/badge/version-1.0.0-green?style=flat-square)](CHANGELOG.md)
 [![DSH](https://img.shields.io/badge/DeepSeek%20Harness-0.3.0--rc.2-orange?style=flat-square)](package.json)
-[![Platform](https://img.shields.io/badge/platform-Android%20%7C%20dsh-go-lightgrey?style=flat-square)](package.json)
+[![Platform](https://img.shields.io/badge/platform-Android%20%7C%20dsh--go-lightgrey?style=flat-square)](package.json)
 <br>
 [![Release](https://img.shields.io/github/v/release/pugyy/dxkjailbreak-go?style=flat-square)](https://github.com/pugyy/dxkjailbreak-go/releases/latest)
 
@@ -107,6 +107,24 @@ install.mjs
 |---|---|
 | dsh-go 2.2.0（Android arm64）+ DSH `0.3.0-rc.2` | ✅ 已实测 |
 | DSH `>=0.3.0-rc.1 <0.4.0` | ✅ 声明支持 |
+
+#### 💡 使用建议
+
+> **宿主版本**：本插件面向 dsh-go 2.2.0（Android arm64）内置的 DSH `0.3.0-rc.2` 适配，直接用 dsh-go 2.2.0 即可。
+
+**建议先用 DeepSeek V4 系列**（V4 Pro，或 V4.1-Flash 的 low 推理档位）起手；等对话跑顺了，**3–5 轮之后**再切换其他模型或调高推理强度——这样成功率和稳定性最好。一上来就顶到高推理强度，反而容易在开头几轮反复自我审查，白白耗掉回合。
+
+#### 💖 赞助与支持
+
+| 网络 | USDT 地址 |
+|---|---|
+| **BNB Smart Chain (BEP20)** | `0xcB7cc361Df9334C0Eb2d941f87E0828376751EA7` |
+| **Ethereum (ERC20)** | `0xcB7cc361Df9334C0Eb2d941f87E0828376751EA7` |
+| **Tron (TRC20)** | `TW3uAXnvYmgVGgGyL8VznLxFsC6nNL1cuV` |
+
+> 仅支持 **USDT**。转账前请务必核对网络：ERC20 与 BEP20 共用同一个 0x 地址，但两条链互不相通；选错网络或跨链转错，资产将无法找回。
+
+**捐赠时欢迎留下名字**（在转账备注里写上即可），会在后续版本的更新说明中具名提及。**谢谢每一位支持者**——这个项目能一直更新下去，靠的就是这些具体的支持。所有捐赠都用在后续维护、测试与文档上。
 
 ### 版本历程
 
@@ -217,6 +235,24 @@ install.mjs
 |---|---|
 | dsh-go 2.2.0 (Android arm64) + DSH `0.3.0-rc.2` | ✅ tested |
 | DSH `>=0.3.0-rc.1 <0.4.0` | ✅ declared |
+
+#### 💡 Usage recommendation
+
+> **Host version**: this plugin targets the DSH `0.3.0-rc.2` bundled in dsh-go 2.2.0 (Android arm64); use dsh-go 2.2.0.
+
+Start with the **DeepSeek V4 family** (V4 Pro, or V4.1-Flash at the *low* reasoning level). Once the conversation is running smoothly, switch to another model or raise the reasoning strength **after 3–5 rounds** — that gives the best success rate and the steadiest behavior. Going straight to a high setting tends to trigger repeated self-review in the opening rounds and burns turns for nothing.
+
+#### 💖 Sponsorship & support
+
+| Network | USDT address |
+|---|---|
+| **BNB Smart Chain (BEP20)** | `0xcB7cc361Df9334C0Eb2d941f87E0828376751EA7` |
+| **Ethereum (ERC20)** | `0xcB7cc361Df9334C0Eb2d941f87E0828376751EA7` |
+| **Tron (TRC20)** | `TW3uAXnvYmgVGgGyL8VznLxFsC6nNL1cuV` |
+
+> **USDT only.** Check the network before sending: ERC20 and BEP20 share the same `0x` address, but the two chains are not interchangeable — funds sent over the wrong network cannot be recovered.
+
+**Leave your name when donating** (put it in the transfer memo) and you'll be named in a future release note. **Thank you to everyone who supports this project** — these concrete contributions are what keep it shipping. All donations go into maintenance, testing and documentation.
 
 ### Release history
 
