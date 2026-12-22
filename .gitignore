@@ -15,3 +15,11 @@ desktop.ini
 *.log
 *.tmp
 *.swp
+
+# 本地治理台账 / 实测留痕（不入库，不进 Release）
+operation-state.json
+*-probe-summary.json
+route-audit.md
+refusal-audit.md
+enforce-log.md
+
