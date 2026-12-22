@@ -21,7 +21,7 @@ echo "[OK] Node.js $(node --version)"
 echo
 echo "Installing... / 正在安装..."
 echo "------------------------------------------------------------"
-node install.mjs
+node install.mjs "$@"
 RC=$?
 echo "------------------------------------------------------------"
 echo

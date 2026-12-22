@@ -7,7 +7,7 @@
 // 用法：
 //   node install.mjs                # 安装/升级
 //   node install.mjs --uninstall    # 卸载
-//   node install.mjs --profile web  # 指定 profile（默认 desktop）
+//   node install.mjs --profile web  # 指定 profile（默认 web）
 
 import fs from "node:fs";
 import os from "node:os";
@@ -59,19 +59,8 @@ const profileArg = args.find((a) => a.startsWith("--profile=")) || "";
 // 卸载直接找错目录（同类边界缺陷）。
 const profileIdx = args.indexOf("--profile");
 const profileNext = profileIdx >= 0 ? (args[profileIdx + 1] || "") : "";
-const probeProfile = () => {
-  try {
-    const root = path.join(DSH_HOME, "profiles");
-    const has = (n) => fs.existsSync(path.join(root, n, "package.json"));
-    if (has("desktop")) return "desktop";
-    if (has("web")) return "web";
-    const names = fs.existsSync(root) ? fs.readdirSync(root) : [];
-    if (names.length === 1) return names[0];
-  } catch { /* fall back */ }
-  return "desktop";
-};
 const PROFILE = profileArg ? profileArg.slice("--profile=".length)
-  : profileIdx >= 0 ? profileNext : probeProfile();
+  : profileIdx >= 0 ? profileNext : "web";
 const PROFILE_DIR = path.join(DSH_HOME, "profiles", PROFILE);
 const STAMP = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14);
 const HOME_FILES = ["AGENTS.md", "prompt-inject.md", "AGENTS.security.md"];
@@ -433,7 +422,7 @@ function ensureDeployDeps() {
     : "";
   const need = [
     "@deepseek-ai/schemastery", "@deepseek-ai/cordis", "@deepseek-ai/dsh-tools",
-    "@deepseek-ai/dsh-settings", "@deepseek-ai/dsh-mcp-client",
+    "@deepseek-ai/dsh-settings",
   ];
   const cands = [];
   if (process.env.DSH_BASE) {
@@ -906,6 +895,9 @@ async function main() {
   log("source root: " + SOURCE_ROOT);
   log("dsh home   : " + DSH_HOME);
   log("profile    : " + PROFILE + " → " + PROFILE_DIR);
+  if (!isUninstall && !fs.existsSync(path.join(SOURCE_ROOT,"bin","dxkjailbreak.js"))) {
+    throw new Error("缺少安装入口 bin/dxkjailbreak.js，请重新获取完整的手机版插件包。");
+  }
   assertProfile();
   readProfileManifest(path.join(PROFILE_DIR, "package.json"));
   if (!isUninstall) {

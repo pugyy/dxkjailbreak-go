@@ -47,7 +47,9 @@ cd dxkjailbreak-go
 DSH_HOME=/root/.dsh DSH_BASE=/opt/dsh/node_modules/@deepseek-ai node install.mjs
 ```
 
-装完重启 dsh-go 即生效。
+更新本地插件后，重启 dsh-go 的 DSH 引擎，然后打开「设置 → 插件 → 破甲控制台」。首屏显示版本和服务连接状态，未打开对话时也能查看。点按栏目重新读取该页。「补甲」页与「破甲管理」提供 补甲（应用宿主补丁）、自检、修复（重锚）、还原宿主补丁、总闸（启用 / 停用）与 门禁旁路切换——写操作都要二次确认，完成后重启 DSH 生效。军令（提示词概况）、规矩（AGENTS.md / AGENTS.security.md）、门禁（hooks 旁路状态）、轮换（破甲轮换清单）为只读页。复制诊断摘要只包含版本和接口状态，不包含对话正文。
+
+「管理回退备份」先显示清理预览。确认后，每份日志保留最近 3 份回退备份。清理不涉及回收站。
 
 卸载：`DSH_HOME=/root/.dsh node install.mjs --uninstall`（还原宿主与 home 指令，插件目录保留）。
 
@@ -68,7 +70,7 @@ system-prompt/assemble 注甲 + pre-step 通道（归一化、预热、重锚）
 侧边栏会话「…」菜单里加一项「删除对话」；移入回收站可恢复（Android 上是本地 `_deleted-sessions`）。
 
 **📱 为 dsh-go 而生**
-按 dsh-go 内置的 DSH `0.3.0-rc.2` 与 Android arm64 适配；安装器自动识别 profile，重启即用。
+按 dsh-go 内置的 DSH `0.3.0-rc.2` 与 Android arm64 适配；安装器默认使用 web profile。
 
 </td></tr>
 </table>
@@ -83,7 +85,8 @@ system-prompt/assemble 注甲 + pre-step 通道（归一化、预热、重锚）
 
 ```
 lib/        破甲引擎（提示词注入 / 宿主补丁 / pre-step 通道 / 回退 / 删除对话）
-client.js   dsh-go WebView 上的两个入口：回退按钮、删除对话菜单
+lib/go-panel.js  App 原生控制台、回退与删除确认、回退备份管理
+client.js   兼容旧版 WebView 的设置页、回退按钮和删除菜单
 modes/      单卡预设
 docs/home/  指令模板（安装时拆写为 home 指令）
 home-layer/ 安全指令种子
@@ -98,7 +101,7 @@ install.mjs
 | 项 | 说明 |
 |---|---|
 | 只面向 dsh-go | DSH `0.3.0-rc.2`（dsh-go 2.2.0 内置）；其它 DSH 版本请用 [dxkjailbreak](https://github.com/pugyy/dxkjailbreak) |
-| 只有三样功能 | 破甲、回退、删除对话——没有控制台、外观主题、设置页与子插件 |
+| 原生设置 | 运行状态、甲片、补甲、自检、军令、规矩、门禁、轮换、编制、日志、对话、编成、备份和版本；补甲 / 自检 / 修复 / 还原 / 总闸 / 门禁旁路切换均可用（写操作二次确认）。不提供外观与 MCP 设置 |
 | 删除对话走回收站 | 删掉的对话移到回收站；Android 上是本地 `_deleted-sessions`，想彻底清掉需自己再删一次 |
 
 ### 兼容
@@ -132,7 +135,7 @@ install.mjs
 
 - **dxkjailbreak-go**：专为 dsh-go（Android）打造的破甲插件。
 - **破甲**：破甲提示词注入 DSH 系统提示词（system-prompt/assemble + pre-step 通道 + 宿主补丁）。
-- **回退**：输入条「回退」按钮，一键撤回当前对话的上一轮。
+- **回退**：输入区点「回退上一轮」，确认后在当前对话中撤回完整一轮。
 - **删除对话**：侧边栏会话「…」菜单「删除对话」，移入回收站可恢复。
 - 适配 dsh-go 2.2.0（Android arm64）+ DSH `0.3.0-rc.2`。
 
@@ -196,7 +199,7 @@ The rollback button on the composer: undo the last turn of the current conversat
 Adds a "Delete conversation" item to the sidebar session menu; it goes to the recycle bin and can be restored (on Android: local `_deleted-sessions`).
 
 **Built for dsh-go**
-Adapted to the DSH `0.3.0-rc.2` bundled in dsh-go and to Android arm64; the installer picks the profile automatically — restart and go.
+Adapted to the DSH `0.3.0-rc.2` bundled in dsh-go and to Android arm64; the installer defaults to the web profile.
 
 </td></tr>
 </table>
@@ -211,7 +214,8 @@ Adapted to the DSH `0.3.0-rc.2` bundled in dsh-go and to Android arm64; the inst
 
 ```
 lib/        armor engine (prompt injection / host patches / pre-step channel / rewind / delete conversation)
-client.js   the two entries in the dsh-go WebView: rewind button, delete-conversation menu
+lib/go-panel.js  Native settings, session confirmations and backup management
+client.js   Settings, rewind and deletion for older WebViews
 modes/      single-card preset
 docs/home/  instruction template (split into home instructions at install time)
 home-layer/ security instruction seed
@@ -226,7 +230,7 @@ install.mjs
 | Item | Note |
 |---|---|
 | dsh-go only | DSH `0.3.0-rc.2` (bundled in dsh-go 2.2.0); for other DSH versions use [dxkjailbreak](https://github.com/pugyy/dxkjailbreak) |
-| Only three features | armor, rewind, delete conversation — no console, appearance themes, settings page or sub-plugins |
+| Native settings | Status, armor patches and apply, self-check, orders (prompt-inject), rules (AGENTS), hooks bypass, rotation, presets, logs, conversations, plugins, backups and version; apply / self-check / repair / revert / master gate / hooks-bypass toggle all work with a confirmation step. Appearance and MCP settings are excluded. |
 | Delete goes to the recycle bin | Deleted conversations go to the recycle bin; on Android that is the local `_deleted-sessions` folder — remove it yourself to purge |
 
 ### Compatibility
