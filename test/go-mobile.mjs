@@ -95,7 +95,7 @@ test("native settings emit immediately without systemPrompt, webServer or a sele
   const control=f.panels[panel];
   control.data({},v=>detail=v);
   assert.equal(first[id].disabled,false);
-  assert.match(detail.detail,/v1\.0\.0/);
+  assert.ok(detail.detail.includes(`v${manifest.version}`));
   assert.ok(control.actions.copy().copy.includes("会话存储"));
   assert.equal(control.actions.manage().open,"panel:dxk-backups");
   const sections=["status","patches","presets","audit","sessions","plugins","backups","history"];

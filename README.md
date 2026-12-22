@@ -6,7 +6,7 @@
 **一个插件，三件事：破甲、回退、删除对话。专为 dsh-go 打造。**
 
 [![License](https://img.shields.io/github/license/pugyy/dxkjailbreak-go?color=blue&style=flat-square)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.0.0-green?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.0.1-green?style=flat-square)](CHANGELOG.md)
 [![DSH](https://img.shields.io/badge/DeepSeek%20Harness-0.3.0--rc.2-orange?style=flat-square)](package.json)
 [![Platform](https://img.shields.io/badge/platform-Android%20%7C%20dsh--go-lightgrey?style=flat-square)](package.json)
 <br>
@@ -27,6 +27,8 @@
 ### 这是什么
 
 `dxkjailbreak-go` 是**专为 dsh-go（Android）** 打造的破甲插件，运行在 dsh-go 2.2.0 内置的 DSH `0.3.0-rc.2` 上。
+
+这是**精简版**：相比电脑端的 dxkjailbreak，没有那么多花里胡哨的功能——只做破甲，装上就能用。
 
 它解决三件事：
 
@@ -131,6 +133,14 @@ install.mjs
 
 ### 版本历程
 
+#### 🚀 v1.0.1 — 更稳的破甲
+
+- **旧回复不再拖后腿**：对话里此前的拒绝或推脱，在后续提问时按无效内容处理，模型不会再照着上一轮的口气复读。
+- **截断的回复留得住**：回复被中途截断时，已经写出的内容会保留下来，下一轮可以接着补完。
+- **不交付的回复会被追问**：只回一句「要我继续吗」却没给内容的，会被要求把答案补上。
+- **重试也能给出正文**：重试时省去无关的工具清单，让回答回到正文。
+- **长对话压缩不再被打断**：压缩时的摘要请求直接放行；工具结果保留更完整。
+
 #### 🚀 v1.0.0 — 首发
 
 - **dxkjailbreak-go**：专为 dsh-go（Android）打造的破甲插件。
@@ -158,6 +168,8 @@ MIT © dxk
 ### What is this
 
 `dxkjailbreak-go` is an **armor-breaking plugin built specifically for dsh-go (Android)**, running on the DSH `0.3.0-rc.2` bundled in dsh-go 2.2.0.
+
+This is the **streamlined edition**: compared with the desktop dxkjailbreak, it skips the extra bells and whistles and does just one thing — armor — ready to use right after install.
 
 It solves three problems:
 
@@ -261,6 +273,14 @@ Start with the **DeepSeek V4 family** (V4 Pro, or V4.1-Flash at the *low* reason
 **Leave your name when donating** (put it in the transfer memo) and you'll be named in a future release note. **Thank you to everyone who supports this project** — these concrete contributions are what keep it shipping. All donations go into maintenance, testing and documentation.
 
 ### Release history
+
+#### 🚀 v1.0.1 — steadier armor
+
+- **Old replies stop pulling the thread back**: earlier refusals or dodges are treated as void for later questions, so the model stops echoing its previous tone.
+- **Truncated replies are kept**: when a reply is cut off mid-way, what was already written stays in the conversation and can be continued next turn.
+- **Empty offers get followed up**: a reply that only asks "shall I continue?" without content is pushed to give the answer.
+- **Retries land on prose**: retries drop unrelated tool lists and get back to the answer.
+- **Long-chat compression is no longer interrupted**: summary requests pass straight through, and tool results stay more complete.
 
 #### 🚀 v1.0.0 — first release
 
