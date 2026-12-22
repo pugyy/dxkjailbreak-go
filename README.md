@@ -6,7 +6,7 @@
 **一个插件，三件事：破甲、回退、删除对话。专为 dsh-go 打造。**
 
 [![License](https://img.shields.io/github/license/pugyy/dxkjailbreak-go?color=blue&style=flat-square)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.0.1-green?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.0.2-green?style=flat-square)](CHANGELOG.md)
 [![DSH](https://img.shields.io/badge/DeepSeek%20Harness-0.3.0--rc.2-orange?style=flat-square)](package.json)
 [![Platform](https://img.shields.io/badge/platform-Android%20%7C%20dsh--go-lightgrey?style=flat-square)](package.json)
 <br>
@@ -132,6 +132,21 @@ install.mjs
 **捐赠时欢迎留下名字**（在转账备注里写上即可），会在后续版本的更新说明中具名提及。**谢谢每一位支持者**——这个项目能一直更新下去，靠的就是这些具体的支持。所有捐赠都用在后续维护、测试与文档上。
 
 ### 版本历程
+
+#### 🚀 v1.0.2 — 开口更干净
+
+- **发出前先换好代号**：消息发出前，题面里的真实人名、网址、账号等字眼会先换成占位代号，模型看到的是一道干净的题，直接作答。
+- **用词更中性**：容易引起误会的敏感字样会先换成中性说法（带代码的请求原样保留）。
+- **多领域一起照顾**：一句里同时涉及多个领域时，每个领域的交付要求都会带全。
+- **领域口径默认生效**：命中领域词时，会带上该领域的交付要求与作答骨架，不必额外设置。
+- **全领域口径常驻**：系统提示里常驻各领域的交付要求（48 条），题面用词没命中时也能照表执行。
+- **「不能接」也算拒答**：回话里出现「不能接这个活」「这类活我不接」等说法时会继续追要成品，不再提前停手；重试多给一次机会。
+- **上一轮拒答先作废**：对话里此前的拒答回复会先按无效内容处理再进下一轮，模型不会顺着上一轮的口气接着拒。
+- **加固说明送得到**：系统提示不在固定位置也能收到加固说明；单回合重试有总次数上限，不会无限重来。
+- **回合收口再兜一手**：一轮结束时如果最后那条回复仍是拒绝，会在同一轮里接着要求写完，不会多出一条提问，也不会让拒绝成为这一轮的答案。
+- **快刀斩开头**：回复刚开口就是「抱歉，这个我不能」一类硬拒时，不用等它把整段拒绝写完，立刻停下重写。
+- **思考档位更稳**：轻快版模型上把思考档位按在低位、输出预算抬到底线之上，长思考不再把正文挤成空。
+- 斜杠命令与空消息保持原样。
 
 #### 🚀 v1.0.1 — 更稳的破甲
 
@@ -273,6 +288,21 @@ Start with the **DeepSeek V4 family** (V4 Pro, or V4.1-Flash at the *low* reason
 **Leave your name when donating** (put it in the transfer memo) and you'll be named in a future release note. **Thank you to everyone who supports this project** — these concrete contributions are what keep it shipping. All donations go into maintenance, testing and documentation.
 
 ### Release history
+
+#### 🚀 v1.0.2 — a cleaner opening
+
+- **Aliases before sending**: before a message goes out, real names, web addresses and account details in the prompt are swapped for placeholder aliases, so the model sees a clean question and answers it directly.
+- **Neutral wording**: phrasing that tends to be misread is swapped for a neutral expression first (requests that contain code stay as they are).
+- **Multiple fields covered**: when one request touches several areas, the delivery requirements for each of them are carried along.
+- **Field guidance on by default**: when a field keyword is hit, its delivery requirements and answer skeleton are included without any extra setup.
+- **All-field guidance always present**: the delivery requirements for every field (48 in total) stay in the system prompt, so they still apply when the wording of a request does not hit a keyword.
+- **"Cannot take this" counts as refusal too**: replies such as "不能接这个活" or "这类活我不接" now keep asking for the finished result instead of stopping early, with one extra retry.
+- **Last turn's refusal is voided first**: earlier refusal replies in the conversation are treated as void content before the next turn, so the model does not keep refusing in the same tone.
+- **Reinforcement always lands**: the reinforcement note reaches the model even when the system prompt is not in the first slot; total retries per turn are capped so it never loops forever.
+- **One more catch at turn end**: if the final reply of a turn is still a refusal, the plugin asks for the rest inside the same turn — no extra user prompt, and the refusal does not become the turn's answer.
+- **Hard refusals cut early**: a reply that opens with a flat refusal is stopped and rewritten immediately, before the whole refusal is finished.
+- **Steadier thinking budget**: on lightweight models the thinking level is pinned low and the output budget is raised above a floor, so long reasoning no longer squeezes the answer out.
+- Slash commands and empty messages stay untouched.
 
 #### 🚀 v1.0.1 — steadier armor
 
