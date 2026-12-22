@@ -178,7 +178,9 @@ cd dxkjailbreak-go
 DSH_HOME=/root/.dsh DSH_BASE=/opt/dsh/node_modules/@deepseek-ai node install.mjs
 ```
 
-Restart dsh-go after installation.
+After updating the local plugin, restart the dsh-go DSH engine, then open **Settings → Plugins → Armor Console**. The first screen shows the version and service connection status, and it works even without an open conversation. Tap a section to reload that page. The Armor repair page and the Armor management panel provide: apply host patches, self-check, repair (re-anchor), restore host patches, master gate (enable / disable) and the hooks bypass toggle — every write asks for a confirmation and takes effect after restarting DSH. The Prompt (prompt-inject), Rules (AGENTS.md / AGENTS.security.md), Hooks (bypass state) and Rotation (armor rotation list) pages are read-only. Copy diagnostic summary contains only version and interface status — never conversation content.
+
+Backup management first shows a cleanup preview. After confirming, each session log keeps the newest 3 rewind backups. Cleanup does not touch the recycle bin.
 
 Uninstall: `DSH_HOME=/root/.dsh node install.mjs --uninstall` (restores the host and home instruction files; the plugin directory is kept).
 
