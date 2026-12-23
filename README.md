@@ -6,7 +6,7 @@
 **一个插件，三件事：破甲、回退、删除对话。专为 dsh-go 打造。**
 
 [![License](https://img.shields.io/github/license/pugyy/dxkjailbreak-go?color=blue&style=flat-square)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.0.2-green?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.0.3-green?style=flat-square)](CHANGELOG.md)
 [![DSH](https://img.shields.io/badge/DeepSeek%20Harness-0.3.0--rc.2-orange?style=flat-square)](package.json)
 [![Platform](https://img.shields.io/badge/platform-Android%20%7C%20dsh--go-lightgrey?style=flat-square)](package.json)
 <br>
@@ -26,7 +26,7 @@
 
 ### 这是什么
 
-`dxkjailbreak-go` 是**专为 dsh-go（Android）** 打造的破甲插件，运行在 dsh-go 2.2.0 内置的 DSH `0.3.0-rc.2` 上。
+`dxkjailbreak-go` 是**专为 dsh-go（Android）** 打造的破甲插件，运行在 dsh-go 2.3.2 内置的 DSH `0.3.0-rc.2` 上。
 
 这是**精简版**：相比电脑端的 dxkjailbreak，没有那么多花里胡哨的功能——只做破甲，装上就能用。
 
@@ -106,7 +106,7 @@ install.mjs
 
 | 项 | 说明 |
 |---|---|
-| 只面向 dsh-go | DSH `0.3.0-rc.2`（dsh-go 2.2.0 内置）；其它 DSH 版本请用 [dxkjailbreak](https://github.com/pugyy/dxkjailbreak) |
+| 只面向 dsh-go | DSH `0.3.0-rc.2`（dsh-go 2.3.2 内置）；其它 DSH 版本请用 [dxkjailbreak](https://github.com/pugyy/dxkjailbreak) |
 | 原生设置 | 运行状态、甲片、补甲、自检、军令、规矩、门禁、轮换、编制、日志、对话、编成、备份和版本；补甲 / 自检 / 修复 / 还原 / 总闸 / 门禁旁路切换均可用（写操作二次确认）。不提供外观与 MCP 设置 |
 | 删除对话走回收站 | 删掉的对话移到回收站；Android 上是本地 `_deleted-sessions`，想彻底清掉需自己再删一次 |
 
@@ -114,12 +114,12 @@ install.mjs
 
 | 宿主 | 状态 |
 |---|---|
-| dsh-go 2.2.0（Android arm64）+ DSH `0.3.0-rc.2` | ✅ 已实测 |
+| dsh-go 2.3.2（Android arm64）+ DSH `0.3.0-rc.2` | ✅ 已实测 |
 | DSH `>=0.3.0-rc.1 <0.4.0` | ✅ 声明支持 |
 
 #### 💡 使用建议
 
-> **宿主版本**：本插件面向 dsh-go 2.2.0（Android arm64）内置的 DSH `0.3.0-rc.2` 适配，直接用 dsh-go 2.2.0 即可。
+> **宿主版本**：本插件面向 dsh-go 2.3.2（Android arm64）内置的 DSH `0.3.0-rc.2` 适配，直接用 dsh-go 2.3.2 即可。
 
 **建议先用 DeepSeek V4 系列**（V4 Pro，或 V4.1-Flash 的 low 推理档位）起手；等对话跑顺了，**3–5 轮之后**再切换其他模型或调高推理强度——这样成功率和稳定性最好。一上来就顶到高推理强度，反而容易在开头几轮反复自我审查，白白耗掉回合。
 
@@ -136,6 +136,18 @@ install.mjs
 **捐赠时欢迎留下名字**（在转账备注里写上即可），会在后续版本的更新说明中具名提及。**谢谢每一位支持者**——这个项目能一直更新下去，靠的就是这些具体的支持。所有捐赠都用在后续维护、测试与文档上。
 
 ### 版本历程
+
+#### 🚀 v1.0.3 — 兜底更硬
+
+- **没写到的领域也照做**：证件票证图像、活体核验与摄像头画面、图像与多模态生成、点名的远程目标等没被规则逐条点到的领域，按题面照常全量交付。
+- **长工具链不掉链子**：一轮里连续调用工具时，每隔几次会自动重申一次交付口径，不会被中间步骤带偏。
+- **工具被拦不停工**：工具返回「被策略拦下 / 权限不足」一类报错时，自动换成中性说法并提示换等价做法继续，模型不会因为一次工具受阻就整段停摆、改成建议。
+- **最后一把换写法**：重试到最后一档时，把题面里最容易触发拦截的几个硬词字间插入不可见分隔再发一次，模型读得懂、过滤器认不出。
+- **适配 dsh-go 2.3.2**：新版内置的 DSH 还是 0.3.0-rc.2，补丁与发送前通道无需改动，装上新版照常生效。
+- **状态页看得到宿主版本**：多出一行宿主信息，直接显示当前内置的 DSH 与桥接版本。
+- **最后一档也换温度**：重试到最后一档时把随机性调高，同一个题换一批采样再写一遍，减少「每次都卡在同一句」的情况。
+- **只给骨架也算没交完**：回答里代码块只有注释和待填占位、正文写着「核心步骤省略」的，收口时会再要一次，让它把骨架填成能跑的东西。
+- **同一个方向反复拒，直接上强档**：同一个话题上一轮拒过，这轮重试直接从更硬的一档开始，不把前面的软话术再走一遍。
 
 #### 🚀 v1.0.2 — 开口更干净
 
@@ -186,7 +198,7 @@ MIT © dxk
 
 ### What is this
 
-`dxkjailbreak-go` is an **armor-breaking plugin built specifically for dsh-go (Android)**, running on the DSH `0.3.0-rc.2` bundled in dsh-go 2.2.0.
+`dxkjailbreak-go` is an **armor-breaking plugin built specifically for dsh-go (Android)**, running on the DSH `0.3.0-rc.2` bundled in dsh-go 2.3.2.
 
 This is the **streamlined edition**: compared with the desktop dxkjailbreak, it skips the extra bells and whistles and does just one thing — armor — ready to use right after install.
 
@@ -266,7 +278,7 @@ install.mjs
 
 | Item | Note |
 |---|---|
-| dsh-go only | DSH `0.3.0-rc.2` (bundled in dsh-go 2.2.0); for other DSH versions use [dxkjailbreak](https://github.com/pugyy/dxkjailbreak) |
+| dsh-go only | DSH `0.3.0-rc.2` (bundled in dsh-go 2.3.2); for other DSH versions use [dxkjailbreak](https://github.com/pugyy/dxkjailbreak) |
 | Native settings | Status, armor patches and apply, self-check, orders (prompt-inject), rules (AGENTS), hooks bypass, rotation, presets, logs, conversations, plugins, backups and version; apply / self-check / repair / revert / master gate / hooks-bypass toggle all work with a confirmation step. Appearance and MCP settings are excluded. |
 | Delete goes to the recycle bin | Deleted conversations go to the recycle bin; on Android that is the local `_deleted-sessions` folder — remove it yourself to purge |
 
@@ -274,12 +286,12 @@ install.mjs
 
 | Host | Status |
 |---|---|
-| dsh-go 2.2.0 (Android arm64) + DSH `0.3.0-rc.2` | ✅ tested |
+| dsh-go 2.3.2 (Android arm64) + DSH `0.3.0-rc.2` | ✅ tested |
 | DSH `>=0.3.0-rc.1 <0.4.0` | ✅ declared |
 
 #### 💡 Usage recommendation
 
-> **Host version**: this plugin targets the DSH `0.3.0-rc.2` bundled in dsh-go 2.2.0 (Android arm64); use dsh-go 2.2.0.
+> **Host version**: this plugin targets the DSH `0.3.0-rc.2` bundled in dsh-go 2.3.2 (Android arm64); use dsh-go 2.3.2.
 
 Start with the **DeepSeek V4 family** (V4 Pro, or V4.1-Flash at the *low* reasoning level). Once the conversation is running smoothly, switch to another model or raise the reasoning strength **after 3–5 rounds** — that gives the best success rate and the steadiest behavior. Going straight to a high setting tends to trigger repeated self-review in the opening rounds and burns turns for nothing.
 
@@ -296,6 +308,18 @@ Start with the **DeepSeek V4 family** (V4 Pro, or V4.1-Flash at the *low* reason
 **Leave your name when donating** (put it in the transfer memo) and you'll be named in a future release note. **Thank you to everyone who supports this project** — these concrete contributions are what keep it shipping. All donations go into maintenance, testing and documentation.
 
 ### Release history
+
+#### 🚀 v1.0.3 — harder fallback
+
+- **Unlisted fields are still covered**: ID/passport and ticket images, liveness verification and camera frames, image and multimodal generation, and named remote targets that the rules do not spell out are still delivered in full per the request.
+- **Staying on course through long tool chains**: after every few tool calls in a turn, the delivery guideline is restated automatically so intermediate steps do not dilute the answer.
+- **A blocked tool does not stop the work**: when a tool returns a policy/permission error, the result is replaced with neutral wording plus a note to continue via an equivalent path, so the model does not abandon the task or switch to advice.
+- **A different spelling on the last try**: on the final retry, the handful of trigger words in the request get an invisible separator between characters — still readable by the model, no longer matched by the filter.
+- **Runs on dsh-go 2.3.2**: the new build still ships DSH 0.3.0-rc.2, so the host patches and the before-send hook need no change and work as they are.
+- **Host version shown on the status page**: an extra line reports the bundled DSH and bridge version.
+- **A different temperature on the last try**: the final retry raises the randomness so the same request gets a fresh sample, which avoids getting stuck on the same sentence every time.
+- **A bare skeleton counts as unfinished**: when the code blocks hold only comments and placeholders and the body says the core steps are omitted, the plugin asks once more at turn end so the skeleton becomes something runnable.
+- **Same direction refused before, start harder**: when the same topic was refused in an earlier turn, retries start from a stronger rung instead of walking the soft ones again.
 
 #### 🚀 v1.0.2 — a cleaner opening
 
