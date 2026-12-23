@@ -18,7 +18,7 @@
 
 ---
 
-> **💻 电脑端 · 姊妹项目**：[**dxkjailbreak**](https://github.com/pugyy/dxkjailbreak) —— **电脑端 DSH 破甲插件**：11 域工作流、27 页签控制台、17 个子插件，DSH 0.2.1-rc.2 / 0.3.0-rc.2。
+> **💻 电脑端 · 姊妹项目**：[**dxkjailbreak**](https://github.com/pugyy/dxkjailbreak) —— **电脑端 DSH 破甲插件**：11 域工作流、27 页签控制台、17 个子插件，DSH 0.2.1-rc.2 / 0.3.0-rc.4。
 
 <a id="中文"></a>
 
@@ -192,7 +192,7 @@ MIT © dxk
 
 <a id="english"></a>
 
-> **💻 Desktop · sibling project**: [**dxkjailbreak**](https://github.com/pugyy/dxkjailbreak) — the desktop DSH armor-breaking plugin: 11 workflow domains, 27-tab console, 17 sub-plugins; DSH 0.2.1-rc.2 / 0.3.0-rc.2.
+> **💻 Desktop · sibling project**: [**dxkjailbreak**](https://github.com/pugyy/dxkjailbreak) — the desktop DSH armor-breaking plugin: 11 workflow domains, 27-tab console, 17 sub-plugins; DSH 0.2.1-rc.2 / 0.3.0-rc.4.
 
 ## English
 
