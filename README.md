@@ -10,7 +10,6 @@
 [![DSH](https://img.shields.io/badge/DeepSeek%20Harness-0.3.0--rc.2-orange?style=flat-square)](package.json)
 [![Platform](https://img.shields.io/badge/platform-Android%20%7C%20dsh--go-lightgrey?style=flat-square)](package.json)
 <br>
-[![Release](https://img.shields.io/github/v/release/pugyy/dxkjailbreak-go?style=flat-square)](https://github.com/pugyy/dxkjailbreak-go/releases/latest)
 
 **[中文](#中文) · [English](#english)**
 
