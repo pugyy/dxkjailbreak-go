@@ -2,10 +2,7 @@
 
 ## Supported versions
 
-| Version | Supported |
-|---|---|
-| 1.0.x | ✅ |
-| < 1.0 | ❌ (please upgrade) |
+Only the current `main` branch (the latest release) receives fixes. Older releases are not supported — please upgrade.
 
 ## Reporting a vulnerability
 
@@ -21,7 +18,7 @@ If private reporting is unavailable, open a minimal issue asking for a private c
 
 ### What to include
 
-- `dxkjailbreak-go` version (`package.json`), the dsh-go version, and the bundled DSH version (`0.3.0-rc.2`)
+- `dxkjailbreak-go` version (`package.json`), the dsh-go version, and the bundled DSH version
 - Android device / emulator and the dsh-go proot environment
 - The exact command or UI path that triggers the issue
 - Whether the issue requires local access, an authenticated host, or a crafted file
@@ -60,11 +57,11 @@ If private reporting is unavailable, open a minimal issue asking for a private c
 
 ## 中文说明
 
-**支持版本**：1.0.x。
+**支持版本**：仅当前 `main` 分支（最新发布版）接收修复；旧版本不再支持，请升级。
 
 **报告方式**：请勿公开提交 issue。走本仓库 **Security** 标签页 → **Report a vulnerability**（私密报告入口）。若私密入口不可用，可开一个不含细节的 issue 索取私密联系方式。
 
-**请附上**：版本号（`package.json`）、dsh-go 版本与内置 DSH 版本（`0.3.0-rc.2`）、Android 设备 / 模拟器与 dsh-go 的 proot 环境、触发命令或 UI 路径、是否需要本地权限或构造文件。
+**请附上**：版本号（`package.json`）、dsh-go 版本与内置 DSH 版本、Android 设备 / 模拟器与 dsh-go 的 proot 环境、触发命令或 UI 路径、是否需要本地权限或构造文件。
 
 **响应时限**：7 天内确认，14 天内定级，修复或缓解建议通常 30 天内给出（视严重程度）。
 

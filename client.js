@@ -33,7 +33,7 @@ function GoConsole() {
     padding:"6px 10px",minHeight:44,cursor:"pointer"};
   return h("section",{style:{boxSizing:"border-box",font:"14px/1.6 system-ui",color:"inherit",width:"100%",
     maxWidth:720,margin:"0 auto",overflowWrap:"anywhere",padding:12}},
-    h("h2",{style:{fontSize:18,margin:"0 0 12px"}},"dxkjailbreak-go · v1.0.3"),
+    h("h2",{style:{fontSize:18,margin:"0 0 12px"}},"dxkjailbreak-go · v1.0.4"),
     h("div",{role:"group","aria-label":"控制台栏目",style:{display:"grid",gap:6,
       gridTemplateColumns:"repeat(auto-fit,minmax(min(66px,100%),1fr))"}},
       ...Object.entries(entries).map(([id,title])=>h("button",{key:id,type:"button",
@@ -754,7 +754,6 @@ function apply(ctx) {
   if (!slots) return;
   // Older Go versions remember the slot ids when reopening native settings.
   for (const [name,id,label,order] of [
-    ["settings.section","dxkjailbreak","dxkjailbreak",118],
     ["conversation.view","duk-li-tuan-hq","破甲控制台",54],
   ]) {
     try { slots.inject(name,()=>slots.register({name,id,label:()=>label,order},GoConsole)); }

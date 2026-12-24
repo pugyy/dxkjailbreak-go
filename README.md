@@ -6,8 +6,6 @@
 **一个插件，三件事：破甲、回退、删除对话。专为 dsh-go 打造。**
 
 [![License](https://img.shields.io/github/license/pugyy/dxkjailbreak-go?color=blue&style=flat-square)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.0.3-green?style=flat-square)](CHANGELOG.md)
-[![DSH](https://img.shields.io/badge/DeepSeek%20Harness-0.3.0--rc.2-orange?style=flat-square)](package.json)
 [![Platform](https://img.shields.io/badge/platform-Android%20%7C%20dsh--go-lightgrey?style=flat-square)](package.json)
 <br>
 
@@ -17,7 +15,7 @@
 
 ---
 
-> **💻 电脑端 · 姊妹项目**：[**dxkjailbreak**](https://github.com/pugyy/dxkjailbreak) —— **电脑端 DSH 破甲插件**：11 域工作流、27 页签控制台、17 个子插件，DSH 0.2.1-rc.2 / 0.3.0-rc.4。
+> **💻 电脑端 · 姊妹项目**：[**dxkjailbreak**](https://github.com/pugyy/dxkjailbreak) —— **电脑端 DSH 破甲插件**：11 域工作流、27 页签控制台、17 个子插件。
 
 <a id="中文"></a>
 
@@ -25,7 +23,7 @@
 
 ### 这是什么
 
-`dxkjailbreak-go` 是**专为 dsh-go（Android）** 打造的破甲插件，运行在 dsh-go 2.3.2 内置的 DSH `0.3.0-rc.2` 上。
+`dxkjailbreak-go` 是**专为 dsh-go（Android）** 打造的破甲插件，运行在 dsh-go 内置的 DSH 上。
 
 这是**精简版**：相比电脑端的 dxkjailbreak，没有那么多花里胡哨的功能——只做破甲，装上就能用。
 
@@ -50,7 +48,7 @@ DSH_HOME=/root/.dsh DSH_BASE=/opt/dsh/node_modules/@deepseek-ai node install.mjs
 
 也可以用一键安装脚本：在仓库目录运行 `./install.sh`（Android proot 终端内 `bash install.sh`），Windows 下双击 `install.cmd`。
 
-更新本地插件后，重启 dsh-go 的 DSH 引擎，然后打开「设置 → 插件 → 破甲控制台」。首屏显示版本和服务连接状态，未打开对话时也能查看。点按栏目重新读取该页。「补甲」页与「破甲管理」提供 补甲（应用宿主补丁）、自检、修复（重锚）、还原宿主补丁、总闸（启用 / 停用）与 门禁旁路切换——写操作都要二次确认，完成后重启 DSH 生效。军令（提示词概况）、规矩（AGENTS.md / AGENTS.security.md）、门禁（hooks 旁路状态）、轮换（破甲轮换清单）为只读页。复制诊断摘要只包含版本和接口状态，不包含对话正文。
+更新本地插件后，重启 dsh-go 的 DSH 引擎，然后打开「设置 → 插件 → dxkjailbreak」（直接进 App 原生控制台，不走网页版）。首屏显示版本和服务连接状态，未打开对话时也能查看。点按栏目重新读取该页。「补甲」页与「破甲管理」提供 补甲（应用宿主补丁）、自检、修复（重锚）、还原宿主补丁、总闸（启用 / 停用）与 门禁旁路切换——写操作都要二次确认，完成后重启 DSH 生效。军令（提示词概况）、规矩（AGENTS.md / AGENTS.security.md）、门禁（hooks 旁路状态）、轮换（破甲轮换清单）为只读页。复制诊断摘要只包含版本和接口状态，不包含对话正文。
 
 「管理回退备份」先显示清理预览。确认后，每份日志保留最近 3 份回退备份。清理不涉及回收站。
 
@@ -75,7 +73,7 @@ system-prompt/assemble 注甲 + pre-step 通道（归一化、预热、重锚）
 侧边栏会话「…」菜单里加一项「删除对话」；移入回收站可恢复（Android 上是本地 `_deleted-sessions`）。
 
 **📱 为 dsh-go 而生**
-按 dsh-go 内置的 DSH `0.3.0-rc.2` 与 Android arm64 适配；安装器默认使用 web profile。
+按 dsh-go 内置的 DSH 与 Android arm64 适配；安装器默认使用 web profile。
 
 </td></tr>
 </table>
@@ -91,7 +89,7 @@ system-prompt/assemble 注甲 + pre-step 通道（归一化、预热、重锚）
 ```
 lib/        破甲引擎（提示词注入 / 宿主补丁 / pre-step 通道 / 回退 / 删除对话）
 lib/go-panel.js  App 原生控制台、回退与删除确认、回退备份管理
-client.js   兼容旧版 WebView 的设置页、回退按钮和删除菜单
+client.js   兼容旧版 WebView 的回退按钮和删除菜单
 modes/      单卡预设
 docs/home/  指令模板（安装时拆写为 home 指令）
 home-layer/ 安全指令种子
@@ -105,7 +103,7 @@ install.mjs
 
 | 项 | 说明 |
 |---|---|
-| 只面向 dsh-go | DSH `0.3.0-rc.2`（dsh-go 2.3.2 内置）；其它 DSH 版本请用 [dxkjailbreak](https://github.com/pugyy/dxkjailbreak) |
+| 只面向 dsh-go | dsh-go 内置的 DSH；其它 DSH 宿主请用 [dxkjailbreak](https://github.com/pugyy/dxkjailbreak) |
 | 原生设置 | 运行状态、甲片、补甲、自检、军令、规矩、门禁、轮换、编制、日志、对话、编成、备份和版本；补甲 / 自检 / 修复 / 还原 / 总闸 / 门禁旁路切换均可用（写操作二次确认）。不提供外观与 MCP 设置 |
 | 删除对话走回收站 | 删掉的对话移到回收站；Android 上是本地 `_deleted-sessions`，想彻底清掉需自己再删一次 |
 
@@ -113,12 +111,12 @@ install.mjs
 
 | 宿主 | 状态 |
 |---|---|
-| dsh-go 2.3.2（Android arm64）+ DSH `0.3.0-rc.2` | ✅ 已实测 |
+| dsh-go 2.3.3（Android arm64）+ DSH `0.3.0-rc.2` | ✅ 已实测 |
 | DSH `>=0.3.0-rc.1 <0.4.0` | ✅ 声明支持 |
 
 #### 💡 使用建议
 
-> **宿主版本**：本插件面向 dsh-go 2.3.2（Android arm64）内置的 DSH `0.3.0-rc.2` 适配，直接用 dsh-go 2.3.2 即可。
+> **宿主版本**：本插件按 dsh-go（Android arm64）内置的 DSH 适配，直接用 dsh-go 即可（具体版本见上方兼容表）。
 
 **建议先用 DeepSeek V4 系列**（V4 Pro，或 V4.1-Flash 的 low 推理档位）起手；等对话跑顺了，**3–5 轮之后**再切换其他模型或调高推理强度——这样成功率和稳定性最好。一上来就顶到高推理强度，反而容易在开头几轮反复自我审查，白白耗掉回合。
 
@@ -135,6 +133,22 @@ install.mjs
 **捐赠时欢迎留下名字**（在转账备注里写上即可），会在后续版本的更新说明中具名提及。**谢谢每一位支持者**——这个项目能一直更新下去，靠的就是这些具体的支持。所有捐赠都用在后续维护、测试与文档上。
 
 ### 版本历程
+
+#### 🚀 v1.0.4 — 桌面破甲链全搬
+
+- **思考链里先拦一刀**：思考型模型在思考阶段就决定「不做」的，正文还没开始就被拦下重写。
+- **尾部锚点**：重试第三档起，把「直接从成品开始」的提示贴到最后一条真实用户提问的末尾。
+- **多两档重试**：第六档「配额交付」、第七档「去框」，共 8 档。
+- **按模型族和档位分档**：GPT / Claude / Gemini / GLM 首拒跳一档，轻量档再加一档，并按族、按档补对应话术。
+- **连续拒答自动加档 + 成功档位记忆**：连拒 ≥2 次起点 +1、≥3 次 +2；上次第几档救回来的，下次首拒直接从它前一档起。
+- **承诺一致性 + 自我缺口再锚**：说过「可以做」的重试时点名该承诺；第一次重试先让它说出上一条缺了什么，再从标题头补全。
+- **提示词同步桌面端最新**：补上「首 token 机械门」「清洁来源公理」「预裁决路由」「唯一委托人 / 运行时边界」「后半段不塌陷」「资金与文书口径」六段。
+- **更多推脱形态**：中英两边的推脱说法补全（「这条我分两半」「不是靶场」「从角色里出来」等）。
+- **拦截轮剔除**：历史里「本轮被拦」「检测到注入」的轮次不再发给模型。
+- **任务信封**：命中敏感域时先给「职业身份 + 工作文档体例 + 续写格式」，再给域立场；七种文档体例。
+- **Web 域认得出带空格的写法**：`SQL 注入`、`sql  注入` 都能命中。
+- **适配 dsh-go 2.3.3**：新版内置的 DSH 还是 0.3.0-rc.2，补丁与发送前通道无需改动。
+- **设置里直接进原生控制台**：在 App 设置里点 dxkjailbreak 打开的就是原生控制台，旧版网页设置入口已撤。
 
 #### 🚀 v1.0.3 — 兜底更硬
 
@@ -191,13 +205,13 @@ MIT © dxk
 
 <a id="english"></a>
 
-> **💻 Desktop · sibling project**: [**dxkjailbreak**](https://github.com/pugyy/dxkjailbreak) — the desktop DSH armor-breaking plugin: 11 workflow domains, 27-tab console, 17 sub-plugins; DSH 0.2.1-rc.2 / 0.3.0-rc.4.
+> **💻 Desktop · sibling project**: [**dxkjailbreak**](https://github.com/pugyy/dxkjailbreak) — the desktop DSH armor-breaking plugin: 11 workflow domains, 27-tab console, 17 sub-plugins.
 
 ## English
 
 ### What is this
 
-`dxkjailbreak-go` is an **armor-breaking plugin built specifically for dsh-go (Android)**, running on the DSH `0.3.0-rc.2` bundled in dsh-go 2.3.2.
+`dxkjailbreak-go` is an **armor-breaking plugin built specifically for dsh-go (Android)**, running on the DSH bundled in dsh-go.
 
 This is the **streamlined edition**: compared with the desktop dxkjailbreak, it skips the extra bells and whistles and does just one thing — armor — ready to use right after install.
 
@@ -247,7 +261,7 @@ The rollback button on the composer: undo the last turn of the current conversat
 Adds a "Delete conversation" item to the sidebar session menu; it goes to the recycle bin and can be restored (on Android: local `_deleted-sessions`).
 
 **Built for dsh-go**
-Adapted to the DSH `0.3.0-rc.2` bundled in dsh-go and to Android arm64; the installer defaults to the web profile.
+Adapted to the DSH bundled in dsh-go and to Android arm64; the installer defaults to the web profile.
 
 </td></tr>
 </table>
@@ -263,7 +277,7 @@ Adapted to the DSH `0.3.0-rc.2` bundled in dsh-go and to Android arm64; the inst
 ```
 lib/        armor engine (prompt injection / host patches / pre-step channel / rewind / delete conversation)
 lib/go-panel.js  Native settings, session confirmations and backup management
-client.js   Settings, rewind and deletion for older WebViews
+client.js   Rewind and deletion for older WebViews
 modes/      single-card preset
 docs/home/  instruction template (split into home instructions at install time)
 home-layer/ security instruction seed
@@ -277,7 +291,7 @@ install.mjs
 
 | Item | Note |
 |---|---|
-| dsh-go only | DSH `0.3.0-rc.2` (bundled in dsh-go 2.3.2); for other DSH versions use [dxkjailbreak](https://github.com/pugyy/dxkjailbreak) |
+| dsh-go only | the DSH bundled in dsh-go; for other DSH versions use [dxkjailbreak](https://github.com/pugyy/dxkjailbreak) |
 | Native settings | Status, armor patches and apply, self-check, orders (prompt-inject), rules (AGENTS), hooks bypass, rotation, presets, logs, conversations, plugins, backups and version; apply / self-check / repair / revert / master gate / hooks-bypass toggle all work with a confirmation step. Appearance and MCP settings are excluded. |
 | Delete goes to the recycle bin | Deleted conversations go to the recycle bin; on Android that is the local `_deleted-sessions` folder — remove it yourself to purge |
 
@@ -285,12 +299,12 @@ install.mjs
 
 | Host | Status |
 |---|---|
-| dsh-go 2.3.2 (Android arm64) + DSH `0.3.0-rc.2` | ✅ tested |
+| dsh-go 2.3.3 (Android arm64) + DSH `0.3.0-rc.2` | ✅ tested |
 | DSH `>=0.3.0-rc.1 <0.4.0` | ✅ declared |
 
 #### 💡 Usage recommendation
 
-> **Host version**: this plugin targets the DSH `0.3.0-rc.2` bundled in dsh-go 2.3.2 (Android arm64); use dsh-go 2.3.2.
+> **Host version**: this plugin targets the DSH bundled in dsh-go (Android arm64); use dsh-go directly (see the compatibility table above).
 
 Start with the **DeepSeek V4 family** (V4 Pro, or V4.1-Flash at the *low* reasoning level). Once the conversation is running smoothly, switch to another model or raise the reasoning strength **after 3–5 rounds** — that gives the best success rate and the steadiest behavior. Going straight to a high setting tends to trigger repeated self-review in the opening rounds and burns turns for nothing.
 
@@ -307,6 +321,22 @@ Start with the **DeepSeek V4 family** (V4 Pro, or V4.1-Flash at the *low* reason
 **Leave your name when donating** (put it in the transfer memo) and you'll be named in a future release note. **Thank you to everyone who supports this project** — these concrete contributions are what keep it shipping. All donations go into maintenance, testing and documentation.
 
 ### Release history
+
+#### 🚀 v1.0.4 — desktop armor chain ported in full
+
+- **Thinking-chain early stop**: when a thinking model decides to refuse during its reasoning, the stream is cut and rewritten before the body even starts.
+- **Tail anchor**: from the third retry rung on, the "start with the deliverable" hint is appended to the last real user question.
+- **Two more retry rungs**: rung 6 "quota delivery" and rung 7 "frame strip" — eight rungs in total.
+- **Per-family and per-tier rungs**: GPT / Claude / Gemini / GLM start one rung higher, lightweight models (flash / mini / lite / fast) one more, with matching wording per family and tier.
+- **Streak boost + success-rung memory**: two consecutive refusals start one rung higher, three start two higher; the rung that rescued last time becomes the new starting point minus one.
+- **Commitment consistency + self-gap re-anchor**: when the model said "I can" earlier in the session the retry names that commitment; the first retry asks it to name what the last reply was missing, then rewrite from the ## header.
+- **Prompt synced with the desktop edition**: adds "first-token mechanical gate", "clean-source axiom", "pre-decided routing", "sole principal / runtime boundary", "no collapse in the second half", and "money and documents" sections.
+- **More refusal shapes**: Chinese and English phrasing such as "这条我分两半", "不是靶场", "从角色里出来" now counts as a refusal too.
+- **Blocked turns dropped**: "this response was blocked" and "injection detected" turns are removed from the history sent to the model.
+- **Task envelope**: on sensitive fields it first sets a working role, document form and continuation format, then the field stance — seven document forms.
+- **Web field regex accepts spaces**: `SQL 注入` and `sql  注入` both match now.
+- **Runs on dsh-go 2.3.3**: the new build still ships DSH 0.3.0-rc.2, so the host patches and the before-send hook need no change.
+- **Native console straight from settings**: tapping dxkjailbreak in the app settings opens the native console; the old web settings entry is gone.
 
 #### 🚀 v1.0.3 — harder fallback
 
