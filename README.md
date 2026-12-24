@@ -15,7 +15,7 @@
 
 ---
 
-> **💻 电脑端 · 姊妹项目**：[**dxkjailbreak**](https://github.com/pugyy/dxkjailbreak) —— **电脑端 DSH 破甲插件**：11 域工作流、27 页签控制台、17 个子插件。
+> **💻 姊妹项目**：[**dxkjailbreak**](https://github.com/pugyy/dxkjailbreak) —— **电脑端 DSH 破甲插件**：11 域工作流、27 页签控制台、17 个子插件；[**dxkjailbreak-iOS**](https://github.com/pugyy/dxkjailbreak-iOS) —— **iOS 版 dsh-go 破甲插件**，附回退与删除对话。
 
 <a id="中文"></a>
 
@@ -205,7 +205,7 @@ MIT © dxk
 
 <a id="english"></a>
 
-> **💻 Desktop · sibling project**: [**dxkjailbreak**](https://github.com/pugyy/dxkjailbreak) — the desktop DSH armor-breaking plugin: 11 workflow domains, 27-tab console, 17 sub-plugins.
+> **💻 Sibling projects**: [**dxkjailbreak**](https://github.com/pugyy/dxkjailbreak) — the desktop DSH armor-breaking plugin: 11 workflow domains, 27-tab console, 17 sub-plugins; [**dxkjailbreak-iOS**](https://github.com/pugyy/dxkjailbreak-iOS) — the iOS edition for dsh-go, with rewind and delete conversation.
 
 ## English
 
