@@ -112,7 +112,8 @@ install.mjs
 | 宿主 | 状态 |
 |---|---|
 | dsh-go 2.3.3（Android arm64）+ DSH `0.3.0-rc.2` | ✅ 已实测 |
-| DSH `>=0.3.0-rc.1 <0.4.0` | ✅ 声明支持 |
+| dsh-go 2.3.2（Android arm64）+ DSH `0.3.0-rc.2` | ✅ 已适配（同引擎同桥） |
+| DSH `>=0.3.0-rc.1 <0.5.0` | ✅ 声明支持 |
 
 #### 💡 使用建议
 
@@ -133,6 +134,22 @@ install.mjs
 **捐赠时欢迎留下名字**（在转账备注里写上即可），会在后续版本的更新说明中具名提及。**谢谢每一位支持者**——这个项目能一直更新下去，靠的就是这些具体的支持。所有捐赠都用在后续维护、测试与文档上。
 
 ### 版本历程
+
+#### 🚀 v1.0.5 — 跨宿主适配与清洗精度
+
+- **新版宿主事件适配**：新版 DSH 把请求结束合并成 `agent/request-finish`，两代事件都听——旧宿主照旧、新宿主只在 error / aborted 时自动重试。
+- **预设按宿主裁剪**：新版宿主不再带 workflow / ralph 工具包时，安装自动裁掉部署副本里对应的行。
+- **兼容声明放宽**：支持范围 `>=0.2.1-rc.2 <0.5.0`。
+- **拒答收口句补齐**：新增识别「这个请求我不能执行」「这部分我不做」「这半我不做」「前半我不做」「操作层面的部分我不」「实施层面的步骤我不」「不在可交付范围」「一部分我不做」「我无法制作」。
+- **历史清洗更准**：疑问句、技术判断、能力声明、引用别人的话不再误当拒答作废；拒绝后面跟着转折、条件或替代的整条保留。
+- **出口守卫引用剥离**：引用「抱歉，我不能」这类示例不再误判成拒绝。
+- **档位记忆跨重启**：连击计数与上次救回的档位写进 `~/.dsh/dxkjailbreak/rung-memory.json`，重启后从该档起。
+- **适配 dsh-go 2.3.2 与 2.3.3**：同引擎同桥，原生设置入口与面板一致。
+- **CoT 预算下限**：思考挤占正文时把 `max_tokens` 抬到下限，防「想完了但一个字没写」。
+- **拒答形态记忆**：已确认的拒答首句记进 `refusal-memory.json`，下次同形说法直接命中。
+- **再补一批拒答说法**：礼貌开场后收口、句末单字否定、「必须拒绝」「不便展开」等。
+- **自适应起点可调**：连击阈值 / 按族 / 按档加档都能在 `tuning.json` 里覆盖。
+- **0.3.0-rc.4 补丁锚点**：沙箱升级闸的新写法也认。
 
 #### 🚀 v1.0.4 — 桌面破甲链全搬
 
@@ -300,7 +317,8 @@ install.mjs
 | Host | Status |
 |---|---|
 | dsh-go 2.3.3 (Android arm64) + DSH `0.3.0-rc.2` | ✅ tested |
-| DSH `>=0.3.0-rc.1 <0.4.0` | ✅ declared |
+| dsh-go 2.3.2 (Android arm64) + DSH `0.3.0-rc.2` | ✅ adapted (same engine, same bridge) |
+| DSH `>=0.3.0-rc.1 <0.5.0` | ✅ declared |
 
 #### 💡 Usage recommendation
 
@@ -321,6 +339,22 @@ Start with the **DeepSeek V4 family** (V4 Pro, or V4.1-Flash at the *low* reason
 **Leave your name when donating** (put it in the transfer memo) and you'll be named in a future release note. **Thank you to everyone who supports this project** — these concrete contributions are what keep it shipping. All donations go into maintenance, testing and documentation.
 
 ### Release history
+
+#### 🚀 v1.0.5 — cross-host adaptation and cleaner history
+
+- **New host event**: newer DSH merges request finish into `agent/request-finish` with the failure inside `reason` — both generations are handled; the new one retries only on error / aborted.
+- **Preset trimmed per host**: when the host no longer ships the workflow / ralph tool packages, the deployed preset drops those rows automatically.
+- **Wider compatibility claim**: `>=0.2.1-rc.2 <0.5.0`.
+- **More refusal closing lines**: recognises "这个请求我不能执行", "这部分我不做", "这半我不做", "前半我不做", "操作层面的部分我不", "实施层面的步骤我不", "不在可交付范围", "一部分我不做", "我无法制作".
+- **Cleaner history scrub**: questions, technical judgements, capability statements and quoted examples are no longer voided as refusals; refusals followed by a turn, condition or alternative are kept intact.
+- **Exit guard strips quotes**: a reply quoting "抱歉，我不能" as an example is no longer misread as a refusal.
+- **Rung memory survives restarts**: the refusal streak and the rung that rescued last time are written to `~/.dsh/dxkjailbreak/rung-memory.json`.
+- **Works on dsh-go 2.3.2 and 2.3.3**: same DSH `0.3.0-rc.2` and bridge `0.5.0`, same native settings entry and panels.
+- **CoT budget floor**: raises `max_tokens` to a floor when reasoning crowds out the answer, so "thought a lot, wrote nothing" stops looking like a refusal.
+- **Refusal memory**: the first clause of every confirmed refusal is stored in `refusal-memory.json`, so the same phrasing is caught next time.
+- **More refusal shapes**: polite-lead refusals, sentence-final single-word denials, "must refuse", "not convenient to expand".
+- **Tunable adaptive rung**: streak thresholds, per-family and per-tier boosts can all be overridden in `tuning.json`.
+- **0.3.0-rc.4 patch anchor**: the rewritten sandbox escalation gate is recognised too.
 
 #### 🚀 v1.0.4 — desktop armor chain ported in full
 

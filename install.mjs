@@ -711,6 +711,47 @@ function isDesktopHost(aiBase) {
 
 /** 把 modes/<preset> 部署到 ~/.dsh/.agent-presets/<preset>。
  *  宿主的「编制/模式」页读的就是这个目录；不铺过去，插件自带的预设永远不出现。 */
+/** 新版宿主不再提供 workflow / ralph 工具包时，预设里留着的行会让整份预设挂不上。
+ *  按实际缺的包裁掉部署副本里的对应条目（宿主有包时原样不动）。 */
+function dropMissingPkgRows(text, pkgs) {
+  const lines = String(text).split(/\r?\n/);
+  for (const pkg of pkgs) {
+    const at = lines.findIndex((l) => l.includes("@deepseek-ai/" + pkg));
+    if (at < 0) continue;
+    let start = at;
+    while (start > 0 && !/^\s*-\s+id:/.test(lines[start])) start -= 1;
+    if (!/^\s*-\s+id:/.test(lines[start])) continue;
+    const indent = (lines[start].match(/^(\s*)/) || ["", ""])[1].length;
+    let end = start + 1;
+    while (end < lines.length) {
+      const l = lines[end];
+      if (l.trim() !== "") {
+        const ind = (l.match(/^(\s*)/) || ["", ""])[1].length;
+        if (ind <= indent) break;
+      }
+      end += 1;
+    }
+    lines.splice(start, end - start);
+  }
+  return lines.join("\n");
+}
+
+function stripHostMissingPresetRows() {
+  const ai = String(process.env.DSH_BASE || "").trim();
+  if (!ai) return;
+  const missing = ["dsh-workflow-ptc", "dsh-tool-workflow", "dsh-tool-ralph"].filter((p) => !fs.existsSync(path.join(ai, p)));
+  if (!missing.length) return;
+  for (const file of [path.join(DEPLOY_ROOT, "cordis.patch.yml"), path.join(DEPLOY_ROOT, "modes", "dxkjailbreak", "agent.cordis.yml")]) {
+    if (!fs.existsSync(file)) continue;
+    const before = fs.readFileSync(file, "utf8");
+    const after = dropMissingPkgRows(before, missing);
+    if (after !== before) {
+      fs.writeFileSync(file, after, "utf8");
+      log("已按当前宿主裁掉预设里不再提供的工具行：" + missing.join(" / "));
+    }
+  }
+}
+
 function installPreset() {
   const pkgPresets = path.join(PLUGIN_ROOT, "modes");
   if (!fs.existsSync(pkgPresets)) return { ok: true, skipped: "no-modes" };
@@ -916,6 +957,7 @@ async function main() {
   // 打补丁 / 还原 / 部署依赖都需要宿主根：必须先定位 DSH_BASE，再建 @deepseek-ai/* junction。
   // （顺序反了会导致未预置 DSH_BASE 的机器 junction 候选为空、部署副本零 junction）
   ensureHostBase();
+  if (!isUninstall) stripHostMissingPresetRows();
   if (!isUninstall) ensureDeployDeps();
   if (!isUninstall) {
     const parser = ensureDeployYaml();
