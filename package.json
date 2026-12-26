@@ -1,6 +1,6 @@
 {
   "name": "dxkjailbreak",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "description": "dxkjailbreak-go：专为 dsh-go（Android）打造的破甲插件——破甲提示词注入、回退、删除对话、原生设置。",
   "type": "module",
   "main": "lib/index.js",
@@ -39,18 +39,6 @@
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
-    },
-    "client": {
-      "platform": "web",
-      "inject": [
-        "@deepseek-ai/dsh-client-connection",
-        "@deepseek-ai/dsh-api-session-controller",
-        "@deepseek-ai/dsh-client-locale",
-        "@deepseek-ai/dsh-client-ui-slots",
-        "@deepseek-ai/dsh-client-ui-conversation",
-        "@deepseek-ai/dsh-client-ui-settings",
-        "@deepseek-ai/dsh-client-ui-primitives"
-      ]
     },
     "compatibility": {
       "dsh": ">=0.2.1-rc.2 <0.4.0",
@@ -97,7 +85,7 @@
           "group": "plugins",
           "kind": "panel",
           "label": "dxkjailbreak",
-          "subtitle": "运行状态、对话与维护记录",
+          "subtitle": "原生控制台 · 运行状态、对话与备份",
           "panel": "dxk-console",
           "icon": "bolt"
         }
@@ -106,6 +94,7 @@
         {
           "id": "dxk-console",
           "title": "破甲控制台",
+          "view": "./lib/go-console.json",
           "placement": [
             "plugin"
           ],
@@ -139,12 +128,14 @@
       "composer.actions": [
         {
           "id": "dxk-back",
+          "icon": "history",
           "label": "回退上一轮"
         }
       ],
       "session.actions": [
         {
           "id": "dxk-trash",
+          "icon": "delete",
           "label": "删除对话"
         }
       ]

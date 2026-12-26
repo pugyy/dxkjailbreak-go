@@ -18,6 +18,7 @@ import { baselineBelongsToProfile, beginHomeInstall, recordHomeWrites, restoreOw
 import { atomicFiles } from "./lib/atomic-files.js";
 import { isManagedProfileSpec, restoreProfileRegistration } from "./lib/profile-registration-rollback.js";
 import { removeTreeNoFollowSync } from "./lib/remove-tree.js";
+import { retireLegacyGoSettings } from "./lib/go-settings.js";
 
 // 干净检出自愈：仓库自带 vendor/yaml——缺依赖时先自举再重载，GitHub 新用户一行命令直接装
 const { commitProfileChanges, removeProfileInsertText } = await import("./lib/profile-removal.js").catch((error) => {
@@ -115,6 +116,24 @@ function selfDeploy() {
     fs.mkdirSync(incoming);
     fs.mkdirSync(backup);
     for (const entry of entries) copyTree(path.join(SOURCE_ROOT, entry), path.join(incoming, entry));
+
+    // The Android bridge guesses a Web settings page for every browser
+    // module while its slot report is stale. Keep the Android / ZIP manifest
+    // native-only. Standalone DSH Web installations still use client.js.
+    if (!fs.existsSync("/etc/dsh-app/runtime.json") && !fs.existsSync("/opt/dsh-go/dsh-go-bridge/package.json")) {
+      meta.dsh.client = {
+        platform: "web",
+        inject: [
+          "@deepseek-ai/dsh-client-connection",
+          "@deepseek-ai/dsh-api-session-controller",
+          "@deepseek-ai/dsh-client-locale",
+          "@deepseek-ai/dsh-client-ui-slots",
+          "@deepseek-ai/dsh-client-ui-conversation",
+          "@deepseek-ai/dsh-client-ui-primitives",
+        ],
+      };
+      fs.writeFileSync(path.join(incoming, "package.json"), JSON.stringify(meta, null, 2) + "\n");
+    }
 
     fs.mkdirSync(DEPLOY_ROOT, { recursive: true });
     for (const entry of entries) {
@@ -1086,7 +1105,8 @@ async function main() {
   const ei = ensureProfileBodyInsert(PROFILE_DIR);
   const ea = ensurePnpmAllowBuild(PROFILE_DIR);
   log("bundles: " + (eb.wrote ? "已追加" : "已存在")
-    + " / insert: " + (ei.wrote ? "已写入" : (ei.ok ? "已存在" : "跳过（patch 文件形态不认，宁可不动）"))
+    + " / insert: " + (ei.bundle ? (ei.wrote ? "已移除重复登记" : "由插件包登记")
+      : ei.wrote ? "已写入" : (ei.ok ? "已存在" : "跳过（patch 文件形态不认，宁可不动）"))
     + " / allowBuilds: " + (ea.wrote ? "已写" : "已存在"));
   if (!eb.ok || !ei.ok || !ea.ok) {
     console.error("[dxkjailbreak] profile 配置未确认写入，已中止后续步骤。");
@@ -1115,6 +1135,7 @@ async function main() {
     console.error("[dxkjailbreak] 修复后请重跑安装；如需回到安装前状态，执行 node install.mjs --uninstall");
     process.exit(3);
   }
+  if (retireLegacyGoSettings(DSH_HOME, log)) log("已移除旧版 dxkjailbreak 网页设置入口。");
   log("安装完成。请重启 dsh 使新插件生效。");
 }
 

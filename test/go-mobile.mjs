@@ -5,6 +5,7 @@ import path from "node:path";
 import os from "node:os";
 import { randomUUID } from "node:crypto";
 import { Readable } from "node:stream";
+import { parse } from "yaml";
 
 const base = fs.mkdtempSync(path.join(os.tmpdir(), "dxk-mobile-test-"));
 process.env.DSH_HOME = base;
@@ -14,6 +15,8 @@ const {apply,installWebServer} = await import("../lib/index.js");
 const api = await import("../lib/console-api.js");
 const rewind = await import("../lib/rewind.js");
 const {readGoPage, armorPanel} = await import("../lib/go-panel.js");
+const {retireLegacyGoSettings} = await import("../lib/go-settings.js");
+const {INSERT_BLOCK,ensureProfileBodyInsert} = await import("../lib/profile-insert.js");
 const manifest = JSON.parse(fs.readFileSync(new URL("../package.json",import.meta.url)));
 const sessionId = "session-12345678";
 const scope = {sessionId};
@@ -64,7 +67,7 @@ function fixture(t) {
   };
   const dshGo={
     panel(id,spec){panels[id]=spec;return ()=>delete panels[id];},
-    settings(fn){this.feed=fn;},on(id,fn){actions[id]=fn;},
+    on(id,fn){actions[id]=fn;},
   };
   const services={dshGo,sessionPersistence:storage,sessions,agents,workspaceRegistry:registry,
     agentLoop:{dshGoDisposeForDeletion:id=>agents.get(id).dshGoDispose()},
@@ -84,17 +87,30 @@ function fixture(t) {
     get disposed(){return disposed;},get locked(){return locked;}};
 }
 const settle=async response=>response.result(new AbortController().signal);
+function visibleActions(view) {
+  return view.children.filter(c=>c.type==="actions").flatMap(c=>{
+    assert.ok(c.items.length <= 4, "Android clips actions after the fourth button");
+    return c.items.map(i=>i.action);
+  });
+}
 
 test("native settings emit immediately without systemPrompt, webServer or a selected session",async t=>{
   const f=fixture(t);
   const settings=manifest.dshGo.contributes["settings.items"];
   assert.equal(settings.length,1);
-  const [{id,panel}]=settings;
-  let first,detail;
-  f.dshGo.feed({},v=>first=v);
+  const [{group,kind,label,panel}]=settings;
+  assert.deepEqual([group,kind,label,panel],["plugins","panel",manifest.name,"dxk-console"]);
+  assert.equal(manifest.dsh.client,undefined);
+  assert.equal(manifest.exports["./client"],"./client.js");
+  const entry=manifest.dshGo.contributes.panels.find(p=>p.id===panel);
+  assert.equal(entry.presentation,"page");
+  assert.deepEqual(entry.placement,["plugin"]);
+  const cold=JSON.parse(fs.readFileSync(new URL("../"+entry.view,import.meta.url)));
+  assert.equal(cold.type,"stack");
+  let detail;
   const control=f.panels[panel];
   control.data({},v=>detail=v);
-  assert.equal(first[id].disabled,false);
+  assert.deepEqual(visibleActions(control.view()).sort(),Object.keys(control.actions).sort());
   assert.ok(detail.detail.includes(`v${manifest.version}`));
   assert.ok(control.actions.copy().copy.includes("会话存储"));
   assert.equal(control.actions.manage().open,"panel:dxk-backups");
@@ -107,6 +123,49 @@ test("native settings emit immediately without systemPrompt, webServer or a sele
   assert.equal((await readGoPage(f.ctx,{},api,"__proto__")).ok,false);
   assert.equal((await readGoPage(f.ctx,{},{audit(){throw Error("offline");}},"audit")).ok,false);
   assert.equal((await control.actions.status()).patch.ok,true);
+});
+
+test("upgrade retires only the legacy settings row and tolerates a broken bridge cache",t=>{
+  const {root}=fixture(t);
+  const file=path.join(root,"cache","dsh-go-bridge","occupancy.json");
+  fs.mkdirSync(path.dirname(file),{recursive:true});
+  const old={package:manifest.name,cell:manifest.name};
+  const keep=[{...old,package:"other"},{...old,cell:"other"}];
+  const report={bootRev:"old",reportedAt:100,slots:{"settings.section":keep,"conversation.view":[old]}};
+  fs.writeFileSync(file,JSON.stringify({...report,slots:{...report.slots,"settings.section":[old,...keep]}}));
+  assert.equal(retireLegacyGoSettings(root),true);
+  assert.deepEqual(JSON.parse(fs.readFileSync(file)),report);
+  assert.equal(retireLegacyGoSettings(root),false);
+  fs.writeFileSync(file,"{");
+  assert.equal(retireLegacyGoSettings(root),false);
+  assert.equal(fs.readFileSync(file,"utf8"),"{");
+});
+
+test("the bundle registers once, preserving unrelated and customized profile rows",t=>{
+  const {root}=fixture(t);
+  const patch=path.join(root,"cordis.patch.yml");
+  const bundle=parse(fs.readFileSync(new URL("../cordis.patch.yml",import.meta.url),"utf8"),{
+    customTags:[{tag:"tag:yaml.org,2002:js",resolve:value=>value}],
+  });
+  const body=bundle.flatMap(row=>row.insert||[]).filter(row=>row.id===manifest.name);
+  assert.deepEqual(body,[{id:manifest.name,name:manifest.name}]);
+  fs.writeFileSync(path.join(root,"package.json"),JSON.stringify({dsh:{profile:{bundles:[manifest.name]}}}));
+  assert.equal(ensureProfileBodyInsert(root).wrote,false);
+  assert.equal(fs.existsSync(patch),false);
+  const legacy=INSERT_BLOCK.replaceAll("\n","\r\n");
+  fs.writeFileSync(patch,legacy);
+  assert.equal(ensureProfileBodyInsert(root).wrote,true);
+  assert.deepEqual(parse(fs.readFileSync(patch,"utf8")),[]);
+  const other="# keep\r\n- id: other\r\n  disabled: false\r\n";
+  fs.writeFileSync(patch,other+legacy+other);
+  assert.equal(ensureProfileBodyInsert(root).wrote,true);
+  assert.equal(fs.readFileSync(patch,"utf8"),other+other);
+  assert.equal(ensureProfileBodyInsert(root).wrote,false);
+  for(const custom of [legacy.replace("enabled: true","enabled: false"),legacy+"        custom: true\r\n"]) {
+    fs.writeFileSync(patch,custom);
+    assert.equal(ensureProfileBodyInsert(root).wrote,false);
+    assert.equal(fs.readFileSync(patch,"utf8"),custom);
+  }
 });
 
 test("two Go 0.3 rewinds dispose and rebind the same conversation, once per confirmation",async t=>{
@@ -166,6 +225,32 @@ test("delete archives and atomically moves the full conversation under the origi
   assert.equal((await api.conversations("list")).count,0);
 });
 
+test("Go background activity blocks deletion before archive or disposal",async t=>{
+  const f=fixture(t);
+  f.ctx.get("agentLoop").dshGoValidateForDeletion=id=>assert.equal(id,sessionId);
+  f.ctx.waterfall=async (name,args)=>{
+    assert.equal(name,"workspace/session-activity");
+    assert.equal(args.sessionId,sessionId);
+    return ["task"];
+  };
+  const commit=await f.ask("dxk-trash");
+  assert.match((await settle(commit())).toast,/任务/);
+  assert.deepEqual(f.registry.archivedSessionIds,[]);
+  assert.deepEqual(f.registry.pinnedSessionIds,[sessionId]);
+  assert.equal(f.disposed,0);
+  assert.equal(f.read().length,9);
+});
+
+test("session and backup scans exclude dsh-go's lifecycle directory",async t=>{
+  const f=fixture(t);
+  const locks=path.join(f.root,"sessions",".dsh-go-lifecycle",sessionId);
+  fs.mkdirSync(locks,{recursive:true});
+  fs.writeFileSync(path.join(locks,"log.dxk-rewind-bak-1-"+randomUUID()),"{}");
+  assert.equal((await api.conversations("list")).count,1);
+  assert.equal((await api.conversations("cleanupBackups",{dryRun:true})).backups,0);
+  assert.equal((await api.conversations("delete",{sessionId,dryRun:true})).ok,true);
+});
+
 test("backup management rejects stale confirmations and only prunes matching old files",async t=>{
   const f=fixture(t);
   const panel=f.panels["dxk-backups"];
@@ -174,6 +259,8 @@ test("backup management rejects stale confirmations and only prunes matching old
   const copies=[1,2,3,4,5].map(file);
   for (const p of copies.slice(0,4)) fs.writeFileSync(p,"{}");
   const stale=await preview();
+  assert.deepEqual(await preview(),stale,"opening a sheet must not invalidate the identical inline preview");
+  assert.equal(panel.actions.prune({}).refresh,true);
   fs.writeFileSync(copies[4],"{}");
   assert.match((await settle(panel.actions.prune({},{value:stale}))).toast,/未全部/);
   assert.ok(copies.every(p=>fs.existsSync(p)));
@@ -255,8 +342,7 @@ test("armor panel confirms and executes apply / selfcheck / repair / revert / to
 	};
 	const panel = armorPanel({}, {enabled:true}, api);
 	const v = await panel.view();
-	const acts = v.children.find(c => c.type==="actions");
-	assert.deepEqual(acts.items.map(i => i.action), ["apply","selfcheck","repair","revert","toggle","hooks"]);
+	assert.deepEqual(visibleActions(v), ["apply","selfcheck","repair","revert","toggle","hooks","review"]);
 
 	assert.equal(panel.actions.apply().refresh, true);
 	const v2 = await panel.view();

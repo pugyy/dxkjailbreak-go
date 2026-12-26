@@ -48,7 +48,9 @@ DSH_HOME=/root/.dsh DSH_BASE=/opt/dsh/node_modules/@deepseek-ai node install.mjs
 
 也可以用一键安装脚本：在仓库目录运行 `./install.sh`（Android proot 终端内 `bash install.sh`），Windows 下双击 `install.cmd`。
 
-更新本地插件后，重启 dsh-go 的 DSH 引擎，然后打开「设置 → 插件 → dxkjailbreak」（直接进 App 原生控制台，不走网页版）。首屏显示版本和服务连接状态，未打开对话时也能查看。点按栏目重新读取该页。「补甲」页与「破甲管理」提供 补甲（应用宿主补丁）、自检、修复（重锚）、还原宿主补丁、总闸（启用 / 停用）与 门禁旁路切换——写操作都要二次确认，完成后重启 DSH 生效。军令（提示词概况）、规矩（AGENTS.md / AGENTS.security.md）、门禁（hooks 旁路状态）、轮换（破甲轮换清单）为只读页。复制诊断摘要只包含版本和接口状态，不包含对话正文。
+更新后重启 DSH 引擎，打开 App「设置」，在「能力」分组的「插件」下方点 **dxkjailbreak**，即可进入原生控制台。若入口被折叠，点「更多插件设置」。控制台无需先打开对话就能查看版本和服务状态，点按栏目即可刷新。
+
+「补甲」页与「破甲管理」提供 补甲（应用宿主补丁）、自检、修复（重锚）、还原宿主补丁、总闸（启用 / 停用）与 门禁旁路切换——写操作都要二次确认，完成后重启 DSH 生效。军令（提示词概况）、规矩（AGENTS.md / AGENTS.security.md）、门禁（hooks 旁路状态）、轮换（破甲轮换清单）为只读页。复制诊断摘要只包含版本和接口状态，不包含对话正文。
 
 「管理回退备份」先显示清理预览。确认后，每份日志保留最近 3 份回退备份。清理不涉及回收站。
 
@@ -134,6 +136,13 @@ install.mjs
 **捐赠时欢迎留下名字**（在转账备注里写上即可），会在后续版本的更新说明中具名提及。**谢谢每一位支持者**——这个项目能一直更新下去，靠的就是这些具体的支持。所有捐赠都用在后续维护、测试与文档上。
 
 ### 版本历程
+
+#### 🚀 v1.0.6 — 设置入口与原生控制台修复
+
+- **修复设置中 dxkjailbreak 跳转网页版的问题**：现在在设置里点 dxkjailbreak 直接进入 App 原生控制台，不再跳网页版。
+- **修复冷启动点击无响应、控制台按钮显示不全的问题**：冷启动后直接点设置入口也能正常打开；控制台里的按钮完整显示。
+- **完善会话回退、删除对话与备份管理**：回退、删除对话、备份管理更稳，操作完成后页面会自动刷新。
+- **修复安装时重复登记插件的问题**：重复安装不会再把插件登记多份。
 
 #### 🚀 v1.0.5 — 跨宿主适配与清洗精度
 
@@ -253,7 +262,9 @@ DSH_HOME=/root/.dsh DSH_BASE=/opt/dsh/node_modules/@deepseek-ai node install.mjs
 
 Or use the one-click installer script: run `./install.sh` in the repository (in the Android proot terminal: `bash install.sh`), or double-click `install.cmd` on Windows.
 
-After updating the local plugin, restart the dsh-go DSH engine, then open **Settings → Plugins → Armor Console**. The first screen shows the version and service connection status, and it works even without an open conversation. Tap a section to reload that page. The Armor repair page and the Armor management panel provide: apply host patches, self-check, repair (re-anchor), restore host patches, master gate (enable / disable) and the hooks bypass toggle — every write asks for a confirmation and takes effect after restarting DSH. The Prompt (prompt-inject), Rules (AGENTS.md / AGENTS.security.md), Hooks (bypass state) and Rotation (armor rotation list) pages are read-only. Copy diagnostic summary contains only version and interface status — never conversation content.
+After updating the plugin, restart the DSH engine. In **Settings → Capabilities**, tap **dxkjailbreak** below **Plugins**. If the row is folded, open **More plugin settings**. The native console shows the version and service status even without an open conversation. Tap a section to reload it.
+
+The Armor repair page and the Armor management panel provide: apply host patches, self-check, repair (re-anchor), restore host patches, master gate (enable / disable) and the hooks bypass toggle — every write asks for a confirmation and takes effect after restarting DSH. The Prompt (prompt-inject), Rules (AGENTS.md / AGENTS.security.md), Hooks (bypass state) and Rotation (armor rotation list) pages are read-only. Copy diagnostic summary contains only version and interface status — never conversation content.
 
 Backup management first shows a cleanup preview. After confirming, each session log keeps the newest 3 rewind backups. Cleanup does not touch the recycle bin.
 
@@ -339,6 +350,13 @@ Start with the **DeepSeek V4 family** (V4 Pro, or V4.1-Flash at the *low* reason
 **Leave your name when donating** (put it in the transfer memo) and you'll be named in a future release note. **Thank you to everyone who supports this project** — these concrete contributions are what keep it shipping. All donations go into maintenance, testing and documentation.
 
 ### Release history
+
+#### 🚀 v1.0.6 — settings entry and native console fixes
+
+- **Settings entry opens the native console**: tapping dxkjailbreak in settings now opens the in-app native console instead of the web page.
+- **Cold-start and button fixes**: tapping the entry right after a cold start responds, and every console button renders.
+- **Rewind, delete and backup management**: rewind, delete conversation and backup management are steadier and refresh automatically after an action.
+- **No duplicate plugin registration on install**.
 
 #### 🚀 v1.0.5 — cross-host adaptation and cleaner history
 

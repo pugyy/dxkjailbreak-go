@@ -1,0 +1,7 @@
+{
+  "type": "stack",
+  "children": [
+    { "type": "callout", "tone": "info", "text": "dxkjailbreak 原生控制台尚未就绪。" },
+    { "type": "text", "text": "请稍后返回设置重新打开。若仍停留在此页，请在插件详情中检查加载状态，更新插件后请重启 DSH 引擎。" }
+  ]
+}
